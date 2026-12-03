@@ -115,7 +115,7 @@ private lemma integrable_sum_norm_sq_pow (memLp_X : ∀ i ∈ A, MemLp (X i) (2 
     Integrable (fun ω ↦ (∑ i ∈ A, ‖X i ω‖ ^ 2) ^ m) μ := by
   have : MemLp (fun ω ↦ ∑ i ∈ A, ‖X i ω‖ ^ 2) m μ := by
     refine memLp_finsetSum A fun i hi ↦ ?_
-    have := (memLp_X i hi).norm_rpow_div 2
+    have := (memLp_X i hi).norm_rpow_div (.inr two_ne_zero) ENNReal.ofNat_ne_top
     simp only [ENNReal.toReal_ofNat, Real.rpow_two] at this
     rwa [mul_comm, ENNReal.mul_div_cancel_right two_ne_zero ENNReal.ofNat_ne_top] at this
   refine this.integrable_norm_pow'.congr (.of_forall fun ω ↦ ?_)
@@ -140,7 +140,7 @@ private lemma integrable_sum_norm_sq_rpow {p : ℝ≥0} (memLp_X : ∀ i ∈ A, 
     Integrable (fun ω ↦ (∑ i ∈ A, ‖X i ω‖ ^ 2) ^ (p / 2 : ℝ)) μ := by
   have : MemLp (fun ω ↦ ∑ i ∈ A, ‖X i ω‖ ^ 2) (p / 2) μ := by
     refine memLp_finsetSum A fun i hi ↦ ?_
-    simpa [Real.rpow_two] using (memLp_X i hi).norm_rpow_div 2
+    simpa using (memLp_X i hi).norm_rpow_div (.inr two_ne_zero) ENNReal.ofNat_ne_top
   refine this.integrable_norm_rpow'.congr (.of_forall fun ω ↦ ?_)
   simp [Real.norm_of_nonneg (Finset.sum_nonneg fun i _ ↦ sq_nonneg ‖X i ω‖)]
 
