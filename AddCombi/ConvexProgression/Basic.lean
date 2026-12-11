@@ -110,6 +110,7 @@ protected lemma IsProper.zero (P : ConvexProgression L G) : P.IsProper 0 := by
 
 /-- If the body contains `0`, then being `b`-proper implies being `a`-proper for all
 `0 ≤ a ≤ b`. -/
+@[gcongr]
 lemma IsProper.mono (h₀ : 0 ∈ P.body) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (h : P.IsProper b) :
     P.IsProper a := by
   refine Set.InjOn.mono ?_ h

@@ -5,8 +5,10 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import AddCombi.Mathlib.Combinatorics.Additive.Progressions.Convex
+public import AddCombi.ConvexProgression.Basic
 public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
+
+import AddCombi.Mathlib.Order.Basic
 
 /-!
 # Generalized arithmetic progressions
@@ -275,22 +277,16 @@ lemma toFinset_vadd [DecidableEq G] (c : G) (P : GAP ι G) :
 
 /-- The progression `P` with the step `a` of length `2` added at the index `none`. Its points are
 `{0, a} + P`. -/
-@[expose]
-noncomputable def cons (a : G) (P : GAP ι G) : GAP (Option ι) G :=
-  { origin := P.origin, step := fun o ↦ o.elim a P.step, bound := fun o ↦ o.elim 1 P.bound }
+@[expose, simps]
+noncomputable def cons (a : G) (P : GAP ι G) : GAP (Option ι) G where
+  origin := P.origin
+  step o := o.elim a P.step
+  bound o := o.elim 1 P.bound
 
 private lemma eval_cons (a : G) (P : GAP ι G) (n : ℕ) (w : ι → ℕ) :
     (cons a P).eval (fun o ↦ o.elim n w) = n • a + P.eval w := by
-  unfold cons
-  simp only [eval, Fintype.sum_option, Option.elim_none, Option.elim_some]
+  simp only [eval, cons_origin, cons_step, Fintype.sum_option, Option.elim_none, Option.elim_some]
   exact add_left_comm _ _ _
-
-omit [Fintype ι] in
-/-- A function on `Option ι` is below `fun o ↦ o.elim m b` if and only if its value at `none` is
-below `m` and its restriction to `ι` is below `b`. -/
-private lemma option_elim_le_elim_iff {m n : ℕ} {u b : ι → ℕ} :
-    (fun o : Option ι ↦ o.elim n u) ≤ (fun o ↦ o.elim m b) ↔ n ≤ m ∧ u ≤ b := by
-  simp [Pi.le_def, Option.forall]
 
 /-- The points of `GAP.cons a P` are the points of `P` and their translates by `a`. -/
 lemma mem_cons {a x : G} {P : GAP ι G} : x ∈ cons a P ↔ x ∈ P ∨ ∃ y ∈ P, a + y = x := by
@@ -299,7 +295,7 @@ lemma mem_cons {a x : G} {P : GAP ι G} : x ∈ cons a P ↔ x ∈ P ∨ ∃ y �
   · rintro ⟨w, hw, rfl⟩
     obtain ⟨n, u, rfl⟩ : ∃ (n : ℕ) (u : ι → ℕ), (fun o : Option ι ↦ o.elim n u) = w :=
       ⟨_, _, funext fun o ↦ by cases o <;> rfl⟩
-    obtain ⟨hn, hu⟩ := option_elim_le_elim_iff.1 hw
+    obtain ⟨hn, hu⟩ := Option.elim_le_elim_iff.1 hw
     rw [eval_cons]
     obtain rfl | rfl := Nat.le_one_iff_eq_zero_or_eq_one.1 hn
     · left
@@ -307,9 +303,9 @@ lemma mem_cons {a x : G} {P : GAP ι G} : x ∈ cons a P ↔ x ∈ P ∨ ∃ y �
     · right
       exact ⟨_, ⟨u, hu, rfl⟩, by simp⟩
   · rintro (⟨w, hw, rfl⟩ | ⟨_, ⟨w, hw, rfl⟩, rfl⟩)
-    · exact ⟨fun o ↦ o.elim 0 w, option_elim_le_elim_iff.2 ⟨zero_le_one, hw⟩,
+    · exact ⟨fun o ↦ o.elim 0 w, Option.elim_le_elim_iff.2 ⟨zero_le_one, hw⟩,
         (eval_cons ..).trans (by simp)⟩
-    · exact ⟨fun o ↦ o.elim 1 w, option_elim_le_elim_iff.2 ⟨le_rfl, hw⟩,
+    · exact ⟨fun o ↦ o.elim 1 w, Option.elim_le_elim_iff.2 ⟨le_rfl, hw⟩,
         (eval_cons ..).trans (by simp)⟩
 
 @[simp]
@@ -319,7 +315,6 @@ lemma toFinset_cons [DecidableEq G] (a : G) (P : GAP ι G) :
   simp [mem_cons, mem_add]
 
 lemma size_cons (a : G) (P : GAP ι G) : (cons a P).size = 2 * P.size := by
-  unfold cons
   simp [size, Fintype.prod_option]
 
 /-! ### The progression of differences -/
@@ -424,6 +419,7 @@ lemma isProper_natCast_iff_relations (t : ℕ) (P : GAP ι G) :
   exact AddMonoidHom.injOn_Icc_iff ..
 
 /-- A translate of a progression is `t`-proper if and only if the progression is. -/
+@[simp]
 lemma isProper_vadd_iff (t : ℝ) (c : G) (P : GAP ι G) : (c +ᵥ P).IsProper t ↔ P.IsProper t :=
   .rfl
 
