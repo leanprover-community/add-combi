@@ -494,7 +494,7 @@ theorem marcinkiewicz_zygmund [CompleteSpace E] {p : ℝ≥0} (hp : 1 ≤ p) (iI
         _ = ‖∫ ω', ∑ i, Z' i (ω, ω') ∂μ‖ ^ (p : ℝ) := by rw [integral_sum]
         _ ≤ ∫ ω', ‖∑ i, Z' i (ω, ω')‖ ^ (p : ℝ) ∂μ :=
           convexOn_norm_rpow.map_integral_le (g := fun x : E ↦ ‖x‖ ^ (p : ℝ))
-            (continuous_norm.rpow_const fun _ ↦ .inr p.property).continuousOn isClosed_univ
+            (continuous_norm.rpow_const fun _ ↦ .inr p.val_nonneg).continuousOn isClosed_univ
             (.of_forall fun _ ↦ Set.mem_univ _) (memLp_sum.integrable one_le_p)
             (by simpa [Function.comp_def] using memLp_sum.integrable_norm_rpow')
     -- Apply the Marcinkiewicz-Zygmund inequality for symmetric random variables to `Z'`.

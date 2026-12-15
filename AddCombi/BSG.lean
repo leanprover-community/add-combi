@@ -85,7 +85,7 @@ private lemma oneOfPair_bound (hH : H ⊆ X ×ˢ X) (hX : X.Nonempty)
 lemma quadruple_bound_c {a b : α} (ha : a ∈ oneOfPair H X) (hb : b ∈ oneOfPair H X) :
     (X.dens : ℝ) / 2 ≤ {c ∈ X | (a, c) ∈ H ∧ (b, c) ∈ H}.dens := by
   rw [mem_oneOfPair] at ha hb
-  rw [filter_and, cast_dens_inter, ← filter_or]
+  rw [filter_and, nnratCast_dens_inter, ← filter_or]
   have : ({c ∈ X | (a, c) ∈ H ∨ (b, c) ∈ H}.dens : ℝ) ≤ X.dens := by grw [filter_subset]
   linarith [ha.2, hb.2, this]
 
@@ -246,8 +246,8 @@ lemma lemma_one {c K : ℝ} (hc : 0 < c) (hK : 0 < K) (hE : K⁻¹ * (A.dens ^ 2
     norm_num
   rw [one_sub_mul, sub_le_comm]
   refine ((le_add_of_nonneg_left (by positivity)).trans hx).trans' ?_
-  rw [sq, ← NNRat.cast_mul, ← dens_product, ← cast_dens_sdiff (filter_subset _ _), ← filter_not,
-    ← filter_mem_eq_inter]
+  rw [sq, ← NNRat.cast_mul, ← dens_product, ← nnratCast_dens_sdiff (filter_subset _ _),
+    ← filter_not, ← filter_mem_eq_inter]
   gcongr ↑(dens ?_)
   rintro ⟨a, b⟩
   simp +contextual only [not_le, mem_product, mem_inter, and_imp, mem_filter, choiceH, and_self,
