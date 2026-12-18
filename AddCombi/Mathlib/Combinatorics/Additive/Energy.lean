@@ -5,9 +5,9 @@ Authors: Yaël Dillies, Ella Yu
 -/
 module
 
-public import AddCombi.Mathlib.Data.Finset.Density
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Combinatorics.Additive.Convolution
+public import Mathlib.Data.Finset.Density
 
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.FieldSimp
