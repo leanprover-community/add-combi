@@ -30,6 +30,7 @@ every `M` with `[M.IsLattice K]` is discrete, but this is not yet in Mathlib.
 * `ConvexProgression K M G`: a convex progression in `G` with lattice `M`, whose body is compact
   and `K`-convex.
 * `ConvexProgression.latticePoints`: the lattice points of the body.
+* `ConvexProgression.toSet`: the set of points of a convex progression.
 * `ConvexProgression.IsProper t`: `hom` is injective on the lattice points of `t • body`.
 
 ## Main statements
@@ -100,15 +101,24 @@ instance : Membership G (ConvexProgression K M G) where
 
 lemma mem_def {x : G} : x ∈ P ↔ ∃ ℓ ∈ P.latticePoints, P.origin + P.hom ℓ = x := .rfl
 
+/-- The set of points of a convex progression. -/
+@[expose, coe]
+def toSet (P : ConvexProgression K M G) : Set G := {x | x ∈ P}
+
+instance : CoeTC (ConvexProgression K M G) (Set G) := ⟨toSet⟩
+
+@[simp, norm_cast]
+lemma mem_coe {x : G} : x ∈ (P : Set G) ↔ x ∈ P := .rfl
+
 /-- The points of a convex progression are the image of the lattice points of its body. -/
-lemma setOf_mem_eq_image (P : ConvexProgression K M G) :
-    {x | x ∈ P} = (fun ℓ ↦ P.origin + P.hom ℓ) '' P.latticePoints :=
+lemma coe_eq_image (P : ConvexProgression K M G) :
+    (P : Set G) = (fun ℓ ↦ P.origin + P.hom ℓ) '' P.latticePoints :=
   rfl
 
 /-- A convex progression has at most as many points as its body has lattice points. -/
-lemma ncard_setOf_mem_le (hP : P.latticePoints.Finite) :
-    {x | x ∈ P}.ncard ≤ P.latticePoints.ncard := by
-  rw [setOf_mem_eq_image]
+lemma ncard_coe_le (hP : P.latticePoints.Finite) :
+    (P : Set G).ncard ≤ P.latticePoints.ncard := by
+  rw [coe_eq_image]
   exact Set.ncard_image_le hP
 
 /-- A convex progression is `t`-proper if `hom` is injective on the lattice points of
@@ -143,8 +153,8 @@ variable {K R V G : Type*} [Semiring K] [PartialOrder K] [Semiring R] [AddCommMo
 /-- A convex progression is `1`-proper if and only if it has as many points as its body has lattice
 points. -/
 lemma isProper_one_iff_ncard (hP : P.latticePoints.Finite) :
-    P.IsProper 1 ↔ {x | x ∈ P}.ncard = P.latticePoints.ncard := by
-  rw [setOf_mem_eq_image, Set.ncard_image_iff hP, IsProper, one_smul]
+    P.IsProper 1 ↔ (P : Set G).ncard = P.latticePoints.ncard := by
+  rw [coe_eq_image, Set.ncard_image_iff hP, IsProper, one_smul]
   exact ⟨(add_right_injective P.origin).comp_injOn, Set.InjOn.of_comp⟩
 
 /-- Every convex progression is `0`-proper, because `0 • body` contains no lattice point other

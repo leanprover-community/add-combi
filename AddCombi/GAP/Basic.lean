@@ -184,6 +184,18 @@ private lemma natCast_smul_Icc (t : ℕ) (B : ι → ℕ) :
 @[simp]
 lemma mem_toConvexProgression {P : GAP ι G} {x : G} : x ∈ P.toConvexProgression ↔ x ∈ P := .rfl
 
+/-- The set of points of a GAP. -/
+@[expose, coe]
+def toSet (P : GAP ι G) : Set G := {x | x ∈ P}
+
+instance : CoeTC (GAP ι G) (Set G) := ⟨toSet⟩
+
+@[simp, norm_cast]
+lemma mem_coe {P : GAP ι G} {x : G} : x ∈ (P : Set G) ↔ x ∈ P := .rfl
+
+@[simp]
+lemma coe_toConvexProgression (P : GAP ι G) : (P.toConvexProgression : Set G) = P := rfl
+
 /-- The lattice points of the body of a GAP `P` are the points with integer coordinates `v` with
 `0 ≤ v ≤ P.bound`. -/
 private lemma latticePoints_eq (P : GAP ι G) :
@@ -245,21 +257,21 @@ private lemma ncard_latticePoints (P : GAP ι G) : P.latticePoints.ncard = P.siz
 noncomputable def toFinset (P : GAP ι G) : Finset G :=
   (P.finite_latticePoints.image fun ℓ ↦ P.origin + P.hom ℓ).toFinset
 
-@[simp, norm_cast]
-lemma coe_toFinset (P : GAP ι G) : (P.toFinset : Set G) = {x | x ∈ P} :=
+@[simp]
+lemma coe_toFinset (P : GAP ι G) : (P.toFinset : Set G) = P :=
   Set.Finite.coe_toFinset _
 
 @[simp]
 lemma mem_toFinset {P : GAP ι G} {x : G} : x ∈ P.toFinset ↔ x ∈ P :=
   Set.Finite.mem_toFinset _
 
-private lemma card_toFinset (P : GAP ι G) : #P.toFinset = {x | x ∈ P}.ncard :=
+private lemma card_toFinset (P : GAP ι G) : #P.toFinset = (P : Set G).ncard :=
   (Set.ncard_eq_toFinset_card _ _).symm
 
 /-- A GAP `P` has at most `P.size` elements. -/
 lemma card_le_size (P : GAP ι G) : #P.toFinset ≤ P.size := by
   rw [card_toFinset, ← ncard_latticePoints]
-  exact ConvexProgression.ncard_setOf_mem_le P.finite_latticePoints
+  exact ConvexProgression.ncard_coe_le P.finite_latticePoints
 
 /-! ### Concatenation -/
 
