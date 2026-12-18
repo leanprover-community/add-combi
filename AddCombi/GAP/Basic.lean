@@ -8,9 +8,9 @@ module
 public import AddCombi.ConvexProgression.Basic
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
-public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Basis.Submodule
 public import Mathlib.LinearAlgebra.StdBasis
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 import AddCombi.Mathlib.Order.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -18,6 +18,8 @@ import Mathlib.Algebra.Order.Pi
 import Mathlib.Data.Int.Interval
 import Mathlib.Data.Pi.Interval
 import Mathlib.Tactic.Rify
+import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+import Mathlib.Topology.Order.Compact
 
 /-!
 # Generalized arithmetic progressions
@@ -110,6 +112,7 @@ structure GAP (ι G : Type*) [Fintype ι] [AddCommGroup G]
     ((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.toLinearMap.toAddMonoidHom
   body := Set.Icc 0 fun i ↦ (bound i : ℝ)
   convex_body := by exact convex_Icc ..
+  isCompact_body := by exact isCompact_Icc
   /-- The homomorphism of the convex progression is given by the steps. -/
   hom_eq : hom = (GAP.stepsHom step).comp
     ((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.toLinearMap.toAddMonoidHom := by rfl

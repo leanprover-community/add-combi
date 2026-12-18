@@ -17,25 +17,25 @@ import Mathlib.Topology.Algebra.OpenSubgroup
 
 Let `K` be an ordered field, `V` a `K`-module and `M : Submodule R V` a lattice in `V`. A convex
 progression in an abelian group `G` with lattice `M` is given by an `origin : G`, a homomorphism
-`hom : M →+ G` and a `K`-convex set `body` in `V`. Its points are the elements `origin + hom ℓ`,
-where `ℓ` is a lattice point of `body`, that is an `ℓ : M` that lies in `body`. We write `x ∈ P`
-when `x` is a point of `P`. It is `t`-proper, written `P.IsProper t`, when `hom` is injective on
-the lattice points of `t • body`.
+`hom : M →+ G` and a compact `K`-convex set `body` in `V`. Its points are the elements
+`origin + hom ℓ`, where `ℓ` is a lattice point of `body`, that is an `ℓ : M` that lies in `body`. We
+write `x ∈ P` when `x` is a point of `P`. It is `t`-proper, written `P.IsProper t`, when `hom` is
+injective on the lattice points of `t • body`.
 
-The lattice points of a compact body form a finite set when `M` is discrete. If `R` is discrete in
-`K`, every `M` with `[M.IsLattice K]` is discrete, but this is not yet in Mathlib.
+The lattice points of the body form a finite set when `M` is discrete. If `R` is discrete in `K`,
+every `M` with `[M.IsLattice K]` is discrete, but this is not yet in Mathlib.
 
 ## Main definitions
 
-* `ConvexProgression K M G`: a convex progression in `G` with lattice `M`, whose body is
-  `K`-convex.
+* `ConvexProgression K M G`: a convex progression in `G` with lattice `M`, whose body is compact
+  and `K`-convex.
 * `ConvexProgression.latticePoints`: the lattice points of the body.
 * `ConvexProgression.IsProper t`: `hom` is injective on the lattice points of `t • body`.
 
 ## Main statements
 
-* `ConvexProgression.finite_latticePoints`: a compact body has finitely many lattice points in a
-  discrete lattice.
+* `ConvexProgression.finite_latticePoints`: the body has finitely many lattice points in a discrete
+  lattice.
 * `ConvexProgression.isProper_one_iff_ncard`: a convex progression is `1`-proper if and only if it
   has as many points as its body has lattice points.
 * `ConvexProgression.IsProper.mono`: if the body contains `0`, then being `b`-proper implies being
@@ -63,24 +63,28 @@ public section
 open scoped Pointwise
 
 /-- A convex progression with lattice `M`: the set of the elements `origin + hom ℓ`, where `ℓ : M`
-lies in the `K`-convex set `body`. -/
+lies in the compact `K`-convex set `body`. -/
 structure ConvexProgression (K : Type*) {R V : Type*} [Semiring K] [PartialOrder K] [Semiring R]
-    [AddCommMonoid V] [Module R V] [SMul K V] (M : Submodule R V) (G : Type*) [AddCommGroup G] where
+    [AddCommMonoid V] [Module R V] [SMul K V] [TopologicalSpace V] (M : Submodule R V)
+    (G : Type*) [AddCommGroup G] where
   /-- The base point. -/
   origin : G
   /-- The homomorphism from the lattice to `G`. -/
   hom : M →+ G
-  /-- The convex set whose lattice points parametrize the progression. -/
+  /-- The compact convex set whose lattice points parametrize the progression. -/
   body : Set V
   /-- The body is convex. -/
   convex_body : Convex K body
+  /-- The body is compact. -/
+  isCompact_body : IsCompact body
 
 namespace ConvexProgression
 
 section Semiring
 
 variable {K R V G : Type*} [Semiring K] [PartialOrder K] [Semiring R] [AddCommMonoid V]
-  [Module R V] [SMul K V] {M : Submodule R V} [AddCommGroup G] {P : ConvexProgression K M G}
+  [Module R V] [SMul K V] [TopologicalSpace V] {M : Submodule R V} [AddCommGroup G]
+  {P : ConvexProgression K M G}
 
 /-- The lattice points of the body of `P`: the `ℓ : M` that lie in `P.body`. -/
 @[expose]
@@ -118,22 +122,23 @@ end Semiring
 section Topology
 
 variable {K R V G : Type*} [Semiring K] [PartialOrder K] [Ring R] [AddCommGroup V] [Module R V]
-  [SMul K V] {M : Submodule R V} [AddCommGroup G] {P : ConvexProgression K M G}
-  [TopologicalSpace V] [IsTopologicalAddGroup V] [T1Space V] [DiscreteTopology M]
+  [SMul K V] [TopologicalSpace V] [IsTopologicalAddGroup V] [T1Space V] {M : Submodule R V}
+  [DiscreteTopology M] [AddCommGroup G]
 
-/-- A compact body has finitely many lattice points in a discrete lattice, because the lattice is
-closed. -/
-lemma finite_latticePoints (hP : IsCompact P.body) : P.latticePoints.Finite :=
+/-- The body has finitely many lattice points in a discrete lattice, because it is compact and the
+lattice is closed. -/
+lemma finite_latticePoints (P : ConvexProgression K M G) : P.latticePoints.Finite :=
   have : DiscreteTopology M.toAddSubgroup := inferInstanceAs (DiscreteTopology M)
   ((AddSubgroup.isClosed_of_discreteTopology (U := M.toAddSubgroup)).isClosedEmbedding_subtypeVal
-    |>.isCompact_preimage hP).finite_of_discrete
+    |>.isCompact_preimage P.isCompact_body).finite_of_discrete
 
 end Topology
 
 section Module
 
 variable {K R V G : Type*} [Semiring K] [PartialOrder K] [Semiring R] [AddCommMonoid V]
-  [Module R V] [Module K V] {M : Submodule R V} [AddCommGroup G] {P : ConvexProgression K M G}
+  [Module R V] [Module K V] [TopologicalSpace V] {M : Submodule R V} [AddCommGroup G]
+  {P : ConvexProgression K M G}
 
 /-- A convex progression is `1`-proper if and only if it has as many points as its body has lattice
 points. -/
@@ -154,9 +159,10 @@ end Module
 section Field
 
 variable {K R V G : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [Semiring R]
-  [AddCommGroup V] [Module R V] [Module K V] {M : Submodule R V} [AddCommGroup G]
-  {P : ConvexProgression K M G}
+  [AddCommGroup V] [Module R V] [Module K V] [TopologicalSpace V] {M : Submodule R V}
+  [AddCommGroup G] {P : ConvexProgression K M G}
 
+omit [TopologicalSpace V] in
 /-- Scaling a convex set containing `0` by `0 ≤ a ≤ b` gives nested sets. -/
 private lemma _root_.Convex.smul_subset_smul_of_zero_mem {s : Set V} (hs : Convex K s)
     (h₀ : 0 ∈ s) {a b : K} (ha : 0 ≤ a) (hab : a ≤ b) : a • s ⊆ b • s := by
