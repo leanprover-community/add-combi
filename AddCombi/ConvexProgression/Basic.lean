@@ -10,6 +10,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Topology.Algebra.Group.Defs
 public import Mathlib.Topology.Separation.Basic
 
+import AddCombi.Mathlib.Analysis.Convex.Star
 import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
@@ -172,23 +173,12 @@ variable {K R V G : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [Se
   [AddCommGroup V] [Module R V] [Module K V] [TopologicalSpace V] {M : Submodule R V}
   [AddCommGroup G] {P : ConvexProgression K M G}
 
-omit [TopologicalSpace V] in
-/-- Scaling a convex set containing `0` by `0 ≤ a ≤ b` gives nested sets. -/
-private lemma _root_.Convex.smul_subset_smul_of_zero_mem {s : Set V} (hs : Convex K s)
-    (h₀ : 0 ∈ s) {a b : K} (ha : 0 ≤ a) (hab : a ≤ b) : a • s ⊆ b • s := by
-  obtain rfl | hb := (ha.trans hab).eq_or_lt
-  · rw [le_antisymm hab ha]
-  rw [(by field_simp : a = b * (a / b)), mul_smul]
-  refine Set.smul_set_mono ?_
-  rintro _ ⟨x, hx, rfl⟩
-  exact hs.smul_mem_of_zero_mem h₀ hx ⟨div_nonneg ha hb.le, div_le_one_of_le₀ hab hb.le⟩
-
 /-- If the body contains `0`, then being `b`-proper implies being `a`-proper for all
 `0 ≤ a ≤ b`. -/
 @[gcongr]
 lemma IsProper.mono (h₀ : 0 ∈ P.body) {a b : K} (ha : 0 ≤ a) (hab : a ≤ b) (h : P.IsProper b) :
     P.IsProper a :=
-  Set.InjOn.mono (fun _ hℓ ↦ P.convex_body.smul_subset_smul_of_zero_mem h₀ ha hab hℓ) h
+  Set.InjOn.mono (fun _ hℓ ↦ (P.convex_body.starConvex h₀).smul_subset_smul ha hab hℓ) h
 
 end Field
 
