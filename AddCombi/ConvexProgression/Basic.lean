@@ -52,8 +52,8 @@ every `M` with `[M.IsLattice K]` is discrete, but this is not yet in Mathlib.
 
 ## TODO
 
-Assume `[M.IsLattice K]` instead of `[DiscreteTopology M]` in `finite_latticePoints` once Mathlib
-shows that lattices are discrete.
+Assume `[M.IsLattice K]` instead of `[DiscreteTopology M]` once Mathlib shows that lattices are
+discrete, which is https://github.com/leanprover-community/mathlib4/pull/46286.
 
 ## Tags
 
