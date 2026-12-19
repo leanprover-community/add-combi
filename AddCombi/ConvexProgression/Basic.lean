@@ -64,6 +64,7 @@ public section
 
 open scoped Pointwise
 
+-- TODO: Generalize `ConvexBody` to ordered fields and use it for `body`.
 /-- A convex progression with lattice `M`: the set of the elements `origin + hom ℓ`, where `ℓ : M`
 lies in the compact `K`-convex set `body`. -/
 structure ConvexProgression (K : Type*) {R V : Type*} [Semiring K] [PartialOrder K] [Semiring R]
