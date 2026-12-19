@@ -142,10 +142,11 @@ instance : SMul ℕ (GAP ι G) where
 
 /-- The concatenation of two progressions adds the origins and concatenates the steps and the
 bounds, so that its points are the sums of a point of `P` and a point of `Q`. -/
-@[expose]
-def append (P : GAP ι G) (Q : GAP κ G) : GAP (ι ⊕ κ) G :=
-  { origin := P.origin + Q.origin, step := Sum.elim P.step Q.step,
-    bound := Sum.elim P.bound Q.bound }
+@[expose, simps]
+def append (P : GAP ι G) (Q : GAP κ G) : GAP (ι ⊕ κ) G where
+  origin := P.origin + Q.origin
+  step := Sum.elim P.step Q.step
+  bound := Sum.elim P.bound Q.bound
 
 /-- The translate `c +ᵥ P` of a progression adds `c` to the origin. -/
 instance : VAdd G (GAP ι G) where
@@ -271,9 +272,7 @@ lemma card_le_size (P : GAP ι G) : #P.toFinset ≤ P.size := by
 and of `Q` with coefficients `u` and `v`. -/
 private lemma eval_append (P : GAP ι G) (Q : GAP κ G) (u : ι → ℕ) (v : κ → ℕ) :
     (append P Q).eval (Sum.elim u v) = P.eval u + Q.eval v := by
-  unfold append
-  simp only [eval, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
-  exact add_add_add_comm _ _ _ _
+  simp [eval, add_add_add_comm]
 
 /-- The points of `GAP.append P Q` are the sums of a point of `P` and a point of `Q`. -/
 lemma mem_append {P : GAP ι G} {Q : GAP κ G} {x : G} :
@@ -294,7 +293,6 @@ lemma toFinset_append [DecidableEq G] (P : GAP ι G) (Q : GAP κ G) :
   simp [mem_append, mem_add]
 
 lemma size_append (P : GAP ι G) (Q : GAP κ G) : (append P Q).size = P.size * Q.size := by
-  unfold append
   simp [size, Fintype.prod_sum_type]
 
 /-! ### Multiples -/
