@@ -116,12 +116,6 @@ lemma coe_eq_image (P : ConvexProgression K M G) :
     (P : Set G) = (fun ℓ ↦ P.origin + P.hom ℓ) '' P.latticePoints :=
   rfl
 
-/-- A convex progression has at most as many points as its body has lattice points. -/
-lemma ncard_coe_le (hP : P.latticePoints.Finite) :
-    (P : Set G).ncard ≤ P.latticePoints.ncard := by
-  rw [coe_eq_image]
-  exact Set.ncard_image_le hP
-
 /-- A convex progression is `t`-proper if `hom` is injective on the lattice points of
 `t • body`. -/
 @[expose]
@@ -133,7 +127,7 @@ end Semiring
 section Topology
 
 variable {K R V G : Type*} [Semiring K] [PartialOrder K] [Ring R] [AddCommGroup V] [Module R V]
-  [SMul K V] [TopologicalSpace V] [IsTopologicalAddGroup V] [T1Space V] {M : Submodule R V}
+  [Module K V] [TopologicalSpace V] [IsTopologicalAddGroup V] [T1Space V] {M : Submodule R V}
   [DiscreteTopology M] [AddCommGroup G]
 
 /-- The body has finitely many lattice points in a discrete lattice, because it is compact and the
@@ -143,20 +137,25 @@ lemma finite_latticePoints (P : ConvexProgression K M G) : P.latticePoints.Finit
   ((AddSubgroup.isClosed_of_discreteTopology (U := M.toAddSubgroup)).isClosedEmbedding_subtypeVal
     |>.isCompact_preimage P.isCompact_body).finite_of_discrete
 
+/-- A convex progression has at most as many points as its body has lattice points. -/
+lemma ncard_coe_le (P : ConvexProgression K M G) :
+    (P : Set G).ncard ≤ P.latticePoints.ncard := by
+  rw [coe_eq_image]
+  exact Set.ncard_image_le P.finite_latticePoints
+
+/-- A convex progression is `1`-proper if and only if it has as many points as its body has lattice
+points. -/
+lemma isProper_one_iff_ncard (P : ConvexProgression K M G) :
+    P.IsProper 1 ↔ (P : Set G).ncard = P.latticePoints.ncard := by
+  rw [coe_eq_image, Set.ncard_image_iff P.finite_latticePoints, IsProper, one_smul]
+  exact ⟨(add_right_injective P.origin).comp_injOn, Set.InjOn.of_comp⟩
+
 end Topology
 
 section Module
 
 variable {K R V G : Type*} [Semiring K] [PartialOrder K] [Semiring R] [AddCommMonoid V]
   [Module R V] [Module K V] [TopologicalSpace V] {M : Submodule R V} [AddCommGroup G]
-  {P : ConvexProgression K M G}
-
-/-- A convex progression is `1`-proper if and only if it has as many points as its body has lattice
-points. -/
-lemma isProper_one_iff_ncard (hP : P.latticePoints.Finite) :
-    P.IsProper 1 ↔ (P : Set G).ncard = P.latticePoints.ncard := by
-  rw [coe_eq_image, Set.ncard_image_iff hP, IsProper, one_smul]
-  exact ⟨(add_right_injective P.origin).comp_injOn, Set.InjOn.of_comp⟩
 
 /-- Every convex progression is `0`-proper, because `0 • body` contains no lattice point other
 than `0`. -/

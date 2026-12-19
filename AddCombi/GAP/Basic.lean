@@ -13,13 +13,8 @@ public import Mathlib.LinearAlgebra.StdBasis
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 import AddCombi.Mathlib.Order.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Pi
-import Mathlib.Data.Int.Interval
+import Mathlib.Algebra.Module.ZLattice.Basic
 import Mathlib.Data.Pi.Interval
-import Mathlib.Tactic.Rify
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
-import Mathlib.Topology.Order.Compact
 
 /-!
 # Generalized arithmetic progressions
@@ -240,12 +235,6 @@ lemma origin_mem (P : GAP ι G) : P.origin ∈ P :=
 
 /-! ### The finset of points and the size of a progression -/
 
-/-- The body of a GAP has finitely many lattice points. -/
-lemma finite_latticePoints (P : GAP ι G) : P.latticePoints.Finite := by
-  classical
-  rw [latticePoints_eq]
-  exact (Set.finite_Icc _ _).image _
-
 /-- The body of a GAP `P` has `P.size` lattice points. -/
 private lemma ncard_latticePoints (P : GAP ι G) : P.latticePoints.ncard = P.size := by
   classical
@@ -271,7 +260,7 @@ private lemma card_toFinset (P : GAP ι G) : #P.toFinset = (P : Set G).ncard :=
 /-- A GAP `P` has at most `P.size` elements. -/
 lemma card_le_size (P : GAP ι G) : #P.toFinset ≤ P.size := by
   rw [card_toFinset, ← ncard_latticePoints]
-  exact ConvexProgression.ncard_coe_le P.finite_latticePoints
+  exact P.toConvexProgression.ncard_coe_le
 
 /-! ### Concatenation -/
 
@@ -462,7 +451,7 @@ elements. -/
 lemma isProper_natCast_iff_card_eq_size (t : ℕ) (P : GAP ι G) :
     P.IsProper (t : ℝ) ↔ #(t • P).toFinset = (t • P).size := by
   rw [← mul_one (t : ℝ), ← isProper_nsmul_iff, card_toFinset, ← ncard_latticePoints]
-  exact ConvexProgression.isProper_one_iff_ncard (t • P).finite_latticePoints
+  exact (t • P).toConvexProgression.isProper_one_iff_ncard
 
 /-- The lattice of relations among the steps of a GAP: the kernel of `GAP.stepsHom P.step`, that
 is, the integer vectors `v` with `∑ i, v i • P.step i = 0`. -/
