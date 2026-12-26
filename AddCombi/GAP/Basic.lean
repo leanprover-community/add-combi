@@ -471,6 +471,7 @@ lemma size_difference_le (P : GAP ι G) : P.difference.size ≤ 2 ^ Fintype.card
 
 /-- The multiple `s • P` is `t`-proper if and only if `P` is `s * t`-proper. For `s = 2` and
 `t = 1` this says that `2 • P` is `1`-proper, as in the condition `F₂` of Bilu and in Tao and Vu. -/
+@[simp]
 lemma isProper_nsmul_iff (s : ℕ) (t : ℝ) (P : GAP ι G) :
     (s • P).IsProper t ↔ P.IsProper (s * t) := by
   unfold IsProper ConvexProgression.IsProper
