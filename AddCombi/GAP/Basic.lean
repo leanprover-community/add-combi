@@ -527,7 +527,7 @@ lemma isProper_natCast_iff_relations (t : ℕ) (P : GAP ι G) :
 
 /-- A translate of a progression is `t`-proper if and only if the progression is. -/
 @[simp]
-lemma isProper_vadd_iff (t : ℝ) (c : G) (P : GAP ι G) : (c +ᵥ P).IsProper t ↔ P.IsProper t :=
+lemma isProper_vadd_iff {t : ℝ} {c : G} {P : GAP ι G} : (c +ᵥ P).IsProper t ↔ P.IsProper t :=
   P.toConvexProgression.isProper_vadd_iff t c
 
 end GAP
