@@ -44,7 +44,7 @@ every `M` with `[M.IsLattice K]` is discrete, but this is not yet in Mathlib.
   lattice.
 * `ConvexProgression.isProper_one_iff_ncard`: a convex progression is `1`-proper if and only if it
   has as many points as its body has lattice points.
-* `ConvexProgression.mem_vadd`, `ConvexProgression.coe_vadd` and `ConvexProgression.points_vadd`:
+* `ConvexProgression.mem_vadd`, `ConvexProgression.toSet_vadd` and `ConvexProgression.points_vadd`:
   the points of `c +ᵥ P` are the translates by `c` of the points of `P`.
 * `ConvexProgression.isProper_iff_relations`: `P` is `t`-proper if and only if no nonzero relation
   is a difference of two lattice points of `t • body`.
@@ -121,10 +121,10 @@ def toSet (P : ConvexProgression K M G) : Set G := {x | x ∈ P}
 instance : CoeTC (ConvexProgression K M G) (Set G) := ⟨toSet⟩
 
 @[simp, norm_cast]
-lemma mem_coe {x : G} : x ∈ (P : Set G) ↔ x ∈ P := .rfl
+lemma mem_toSet {x : G} : x ∈ (P : Set G) ↔ x ∈ P := .rfl
 
 /-- The points of a convex progression are the image of the lattice points of its body. -/
-lemma coe_eq_image (P : ConvexProgression K M G) :
+lemma toSet_eq_image (P : ConvexProgression K M G) :
     (P : Set G) = (fun ℓ ↦ P.origin + P.hom ℓ) '' P.latticePoints :=
   rfl
 
@@ -154,7 +154,7 @@ lemma mem_vadd {c x : G} : x ∈ c +ᵥ P ↔ ∃ y ∈ P, c + y = x := by
     exact ⟨ℓ, hℓ, add_assoc ..⟩
 
 @[simp, norm_cast]
-lemma coe_vadd (c : G) (P : ConvexProgression K M G) :
+lemma toSet_vadd (c : G) (P : ConvexProgression K M G) :
     ((c +ᵥ P : ConvexProgression K M G) : Set G) = c +ᵥ (P : Set G) := by
   ext
   simp [mem_vadd, Set.mem_vadd_set]
@@ -221,16 +221,16 @@ lemma card_points (P : ConvexProgression K M G) : #P.points = (P : Set G).ncard 
   (Set.ncard_eq_toFinset_card _ _).symm
 
 /-- A convex progression has at most as many points as its body has lattice points. -/
-lemma ncard_coe_le (P : ConvexProgression K M G) :
+lemma ncard_toSet_le (P : ConvexProgression K M G) :
     (P : Set G).ncard ≤ P.latticePoints.ncard := by
-  rw [coe_eq_image]
+  rw [toSet_eq_image]
   exact Set.ncard_image_le P.finite_latticePoints
 
 /-- A convex progression is `1`-proper if and only if it has as many points as its body has lattice
 points. -/
 lemma isProper_one_iff_ncard (P : ConvexProgression K M G) :
     P.IsProper 1 ↔ (P : Set G).ncard = P.latticePoints.ncard := by
-  rw [coe_eq_image, Set.ncard_image_iff P.finite_latticePoints, IsProper, one_smul]
+  rw [toSet_eq_image, Set.ncard_image_iff P.finite_latticePoints, IsProper, one_smul]
   exact ⟨(add_right_injective P.origin).comp_injOn, Set.InjOn.of_comp⟩
 
 @[simp]

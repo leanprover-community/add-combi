@@ -46,20 +46,20 @@ distinct.
 
 ## Main statements
 
-* `GAP.mem_iff_exists_point`, `GAP.coe_eq_image` and `GAP.points_eq_image`: the points of `P` are
+* `GAP.mem_iff_exists_point`, `GAP.toSet_eq_image` and `GAP.points_eq_image`: the points of `P` are
   the `P.point w` with `w ≤ P.bound`.
 * `GAP.isProper_natCast_iff_card_eq_size`: for a natural number `t`, a GAP `P` is `t`-proper if and
   only if `t • P` has `(t • P).size` elements.
 * `GAP.isProper_nsmul_iff`: the multiple `s • P` is `t`-proper if and only if `P` is `s * t`-proper.
-* `GAP.mem_concat`, `GAP.coe_concat` and `GAP.points_concat`: the points of `GAP.concat P Q` are the
-  sums of a point of `P` and a point of `Q`.
-* `GAP.mem_succ_nsmul`, `GAP.coe_nsmul` and `GAP.points_nsmul`: the points of `t • P` are the sums
+* `GAP.mem_concat`, `GAP.toSet_concat` and `GAP.points_concat`: the points of `GAP.concat P Q` are
+  the sums of a point of `P` and a point of `Q`.
+* `GAP.mem_succ_nsmul`, `GAP.toSet_nsmul` and `GAP.points_nsmul`: the points of `t • P` are the sums
   of `t` points of `P`.
-* `GAP.mem_vadd`, `GAP.coe_vadd` and `GAP.points_vadd`: the points of `c +ᵥ P` are the translates by
-  `c` of the points of `P`.
-* `GAP.mem_cons`, `GAP.coe_cons` and `GAP.points_cons`: the points of `GAP.cons a P` are
+* `GAP.mem_vadd`, `GAP.toSet_vadd` and `GAP.points_vadd`: the points of `c +ᵥ P` are the translates
+  by `c` of the points of `P`.
+* `GAP.mem_cons`, `GAP.toSet_cons` and `GAP.points_cons`: the points of `GAP.cons a P` are
   `{0, a} + P`.
-* `GAP.mem_difference`, `GAP.coe_difference` and `GAP.points_difference`: the points of
+* `GAP.mem_difference`, `GAP.toSet_difference` and `GAP.points_difference`: the points of
   `P.difference` are `P - P`.
 * `GAP.isProper_natCast_iff_relations`: for a natural number `t`, a progression is `t`-proper if and
   only if no nonzero relation `v` has `|v i| ≤ t * P.bound i` for all `i`.
@@ -195,10 +195,10 @@ def toSet (P : GAP ι G) : Set G := {x | x ∈ P}
 instance : CoeTC (GAP ι G) (Set G) := ⟨toSet⟩
 
 @[simp, norm_cast]
-lemma mem_coe {P : GAP ι G} {x : G} : x ∈ (P : Set G) ↔ x ∈ P := .rfl
+lemma mem_toSet {P : GAP ι G} {x : G} : x ∈ (P : Set G) ↔ x ∈ P := .rfl
 
 @[simp]
-lemma coe_toConvexProgression (P : GAP ι G) : (P.toConvexProgression : Set G) = P := rfl
+lemma toSet_toConvexProgression (P : GAP ι G) : (P.toConvexProgression : Set G) = P := rfl
 
 /-- The lattice points of the body of a GAP `P` are the points with integer coordinates `v` with
 `0 ≤ v ≤ P.bound`. -/
@@ -239,7 +239,7 @@ lemma mem_iff_exists_point {P : GAP ι G} {x : G} : x ∈ P ↔ ∃ w ≤ P.boun
     exact ⟨fun i ↦ (w i : ℤ), ⟨fun i ↦ by simp, fun i ↦ by grind [hw i]⟩,
       (point_eq_stepsHom ..).symm⟩
 
-lemma coe_eq_image (P : GAP ι G) : (P : Set G) = P.point '' Set.Iic P.bound := by
+lemma toSet_eq_image (P : GAP ι G) : (P : Set G) = P.point '' Set.Iic P.bound := by
   ext
   simp [mem_iff_exists_point]
 
@@ -271,7 +271,7 @@ lemma point_mem_points {P : GAP ι G} {w : ι → ℕ} (hw : w ≤ P.bound) : P.
 
 lemma points_eq_image [DecidableEq ι] [DecidableEq G] (P : GAP ι G) :
     P.points = (Iic P.bound).image P.point :=
-  coe_injective <| by simp [coe_eq_image]
+  coe_injective <| by simp [toSet_eq_image]
 
 lemma card_points (P : GAP ι G) : #P.points = (P : Set G).ncard :=
   P.toConvexProgression.card_points
@@ -279,7 +279,7 @@ lemma card_points (P : GAP ι G) : #P.points = (P : Set G).ncard :=
 /-- A GAP `P` has at most `P.size` elements. -/
 lemma card_points_le_size (P : GAP ι G) : #P.points ≤ P.size := by
   rw [card_points, ← ncard_latticePoints]
-  exact P.toConvexProgression.ncard_coe_le
+  exact P.toConvexProgression.ncard_toSet_le
 
 /-! ### Concatenation -/
 
@@ -300,7 +300,7 @@ lemma mem_concat {P : GAP ι G} {Q : GAP κ G} {x : G} :
     exact ⟨Sum.elim u v, Sum.elim_le_elim_iff.2 ⟨hu, hv⟩, by simp⟩
 
 @[simp]
-lemma coe_concat (P : GAP ι G) (Q : GAP κ G) : (concat P Q : Set G) = P + Q := by
+lemma toSet_concat (P : GAP ι G) (Q : GAP κ G) : (concat P Q : Set G) = P + Q := by
   ext
   simp [mem_concat, Set.mem_add]
 
@@ -323,7 +323,7 @@ private lemma mem_nsmul {t : ℕ} {P : GAP ι G} {x : G} :
 lemma mem_zero_nsmul {P : GAP ι G} {x : G} : x ∈ 0 • P ↔ x = 0 := by
   simp [mem_nsmul, eq_comm]
 
-lemma coe_zero_nsmul (P : GAP ι G) : ((0 • P : GAP ι G) : Set G) = 0 := by
+lemma toSet_zero_nsmul (P : GAP ι G) : ((0 • P : GAP ι G) : Set G) = 0 := by
   ext
   simp
 
@@ -342,16 +342,16 @@ lemma mem_succ_nsmul {t : ℕ} {P : GAP ι G} {x : G} :
     refine ⟨u + v, fun i ↦ (by grind [Pi.add_apply, hu i, hv i] : _ ≤ (t + 1) * P.bound i), ?_⟩
     simp [succ_nsmul, add_nsmul, sum_add_distrib, add_add_add_comm]
 
-lemma coe_succ_nsmul (t : ℕ) (P : GAP ι G) :
+lemma toSet_succ_nsmul (t : ℕ) (P : GAP ι G) :
     (((t + 1) • P : GAP ι G) : Set G) = (t • P : GAP ι G) + P := by
   ext
   simp [mem_succ_nsmul, Set.mem_add]
 
 @[simp, norm_cast]
-lemma coe_nsmul (t : ℕ) (P : GAP ι G) : ((t • P : GAP ι G) : Set G) = t • (P : Set G) := by
+lemma toSet_nsmul (t : ℕ) (P : GAP ι G) : ((t • P : GAP ι G) : Set G) = t • (P : Set G) := by
   induction t with
-  | zero => simp [coe_zero_nsmul]
-  | succ t ih => rw [coe_succ_nsmul, ih, succ_nsmul]
+  | zero => simp [toSet_zero_nsmul]
+  | succ t ih => rw [toSet_succ_nsmul, ih, succ_nsmul]
 
 @[simp]
 lemma points_nsmul [DecidableEq G] (t : ℕ) (P : GAP ι G) :
@@ -365,8 +365,8 @@ lemma mem_vadd {c x : G} {P : GAP ι G} : x ∈ c +ᵥ P ↔ ∃ y ∈ P, c + y 
   P.toConvexProgression.mem_vadd
 
 @[simp, norm_cast]
-lemma coe_vadd (c : G) (P : GAP ι G) : ((c +ᵥ P : GAP ι G) : Set G) = c +ᵥ (P : Set G) :=
-  P.toConvexProgression.coe_vadd c
+lemma toSet_vadd (c : G) (P : GAP ι G) : ((c +ᵥ P : GAP ι G) : Set G) = c +ᵥ (P : Set G) :=
+  P.toConvexProgression.toSet_vadd c
 
 @[simp]
 lemma points_vadd [DecidableEq G] (c : G) (P : GAP ι G) :
@@ -405,7 +405,7 @@ lemma mem_cons {a x : G} {P : GAP ι G} : x ∈ cons a P ↔ x ∈ P ∨ ∃ y �
         by simp [Function.comp_def]⟩
 
 @[simp]
-lemma coe_cons (a : G) (P : GAP ι G) : (cons a P : Set G) = {0, a} + P := by
+lemma toSet_cons (a : G) (P : GAP ι G) : (cons a P : Set G) = {0, a} + P := by
   ext
   simp [mem_cons, Set.mem_add]
 
@@ -452,7 +452,7 @@ lemma mem_difference {P : GAP ι G} {x : G} :
       point_difference_eq_sub P fun i ↦ by grind [Pi.add_apply, Pi.sub_apply, hv i]⟩
 
 @[simp]
-lemma coe_difference (P : GAP ι G) : (P.difference : Set G) = P - P := by
+lemma toSet_difference (P : GAP ι G) : (P.difference : Set G) = P - P := by
   ext
   simp [mem_difference, Set.mem_sub]
 
