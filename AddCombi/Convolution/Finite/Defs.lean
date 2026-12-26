@@ -132,6 +132,7 @@ lemma conv_conv_conv_comm (f g h i : G → K) : f ∗ g ∗ (h ∗ i) = f ∗ h 
 
 lemma map_conv [Semifield L] [CharZero L] (m : K →+* L) (f g : G → K) (a : G) : m
     ((f ∗ g) a) = (m ∘ f ∗ m ∘ g) a := by
+  have := LinearMapClass.nnRat_of_ringHomClass (F := K →+* L)
   simp_rw [conv_apply, map_expect, map_mul, Function.comp_apply]
 
 lemma comp_conv [Semifield L] [CharZero L] (m : K →+* L) (f g : G → K) :
@@ -225,8 +226,10 @@ lemma dconv_eq_smul_sum (f g : G → K) (a : G) :
   funext fun b ↦ expect_equiv ((Equiv.refl _).prodCongr <| Equiv.subRight a)
     (by simp [sub_sub_eq_add_sub, ← sub_add_eq_add_sub]) (by simp)
 
-@[simp] lemma conj_conv (f g : G → K) : conj (f ∗ g) = conj f ∗ conj g :=
-  funext fun a ↦ by simp only [Pi.conj_apply, conv_apply, map_expect, map_mul]
+@[simp] lemma conj_conv (f g : G → K) : conj (f ∗ g) = conj f ∗ conj g := by
+  have := LinearMapClass.nnRat_of_ringHomClass (F := K →+* K)
+  ext a
+  simp [conv_apply, map_expect]
 
 @[simp] lemma conj_dconv (f g : G → K) : conj (f ○ g) = conj f ○ conj g := by
   simp_rw [← conv_conjneg, conj_conv, conjneg_conj]
@@ -238,6 +241,7 @@ lemma IsSelfAdjoint.dconv (hf : IsSelfAdjoint f) (hg : IsSelfAdjoint g) : IsSelf
   (conj_dconv _ _).trans <| congr_arg₂ _ hf hg
 
 @[simp] lemma conjneg_conv (f g : G → K) : conjneg (f ∗ g) = conjneg f ∗ conjneg g := by
+  have := LinearMapClass.nnRat_of_ringHomClass (F := K →+* K)
   funext a
   simp only [conv_apply, conjneg_apply, map_expect, map_mul]
   exact Finset.expect_equiv (Equiv.neg (G × G)) (by simp [eq_comm, ← neg_eq_iff_eq_neg, add_comm])
@@ -383,7 +387,7 @@ lemma sub_dconv (f g h : G → K) : (f - g) ○ h = f ○ h - g ○ h := by
   simp only [sub_eq_add_neg, add_dconv, neg_dconv]
 
 @[simp] lemma balance_dconv (f g : G → K) : balance (f ○ g) = balance f ○ balance g := by
-  simp [balance, dconv_sub, sub_dconv, expect_dconv, map_expect, expect_sub_distrib]
+  simp [balance, dconv_sub, sub_dconv, expect_dconv, expect_sub_distrib]
 
 end Field
 
