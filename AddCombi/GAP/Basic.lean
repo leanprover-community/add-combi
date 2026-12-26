@@ -34,7 +34,7 @@ distinct.
 * `GAP.stepsHom`: the homomorphism from `ι → ℤ` to `G` given by the steps of a GAP.
 * `GAP.toConvexProgression`: the convex progression of a GAP, whose body is a box.
 * `GAP.IsProper t`: the convex progression of the GAP is `t`-proper.
-* `GAP.points`: the finset of points.
+* `GAP.pointFinset`: the finset of points.
 * `GAP.point`: the point with given coefficients.
 * `GAP.size`: the number `∏ i, (P.bound i + 1)` of coefficient vectors.
 * `GAP.concat`: the concatenation of two progressions, with steps indexed by `ι ⊕ κ`.
@@ -46,20 +46,20 @@ distinct.
 
 ## Main statements
 
-* `GAP.mem_iff_exists_point`, `GAP.toSet_eq_image` and `GAP.points_eq_image`: the points of `P` are
-  the `P.point w` with `w ≤ P.bound`.
+* `GAP.mem_iff_exists_point`, `GAP.pointSet_eq_image` and `GAP.pointFinset_eq_image`: the points
+  of `P` are the `P.point w` with `w ≤ P.bound`.
 * `GAP.isProper_natCast_iff_card_eq_size`: for a natural number `t`, a GAP `P` is `t`-proper if and
   only if `t • P` has `(t • P).size` elements.
 * `GAP.isProper_nsmul_iff`: the multiple `s • P` is `t`-proper if and only if `P` is `s * t`-proper.
-* `GAP.mem_concat`, `GAP.toSet_concat` and `GAP.points_concat`: the points of `GAP.concat P Q` are
-  the sums of a point of `P` and a point of `Q`.
-* `GAP.mem_succ_nsmul`, `GAP.toSet_nsmul` and `GAP.points_nsmul`: the points of `t • P` are the sums
-  of `t` points of `P`.
-* `GAP.mem_vadd`, `GAP.toSet_vadd` and `GAP.points_vadd`: the points of `c +ᵥ P` are the translates
-  by `c` of the points of `P`.
-* `GAP.mem_cons`, `GAP.toSet_cons` and `GAP.points_cons`: the points of `GAP.cons a P` are
+* `GAP.mem_concat`, `GAP.pointSet_concat` and `GAP.pointFinset_concat`: the points of
+  `GAP.concat P Q` are the sums of a point of `P` and a point of `Q`.
+* `GAP.mem_succ_nsmul`, `GAP.pointSet_nsmul` and `GAP.pointFinset_nsmul`: the points of `t • P` are
+  the sums of `t` points of `P`.
+* `GAP.mem_vadd`, `GAP.pointSet_vadd` and `GAP.pointFinset_vadd`: the points of `c +ᵥ P` are the
+  translates by `c` of the points of `P`.
+* `GAP.mem_cons`, `GAP.pointSet_cons` and `GAP.pointFinset_cons`: the points of `GAP.cons a P` are
   `{0, a} + P`.
-* `GAP.mem_difference`, `GAP.toSet_difference` and `GAP.points_difference`: the points of
+* `GAP.mem_difference`, `GAP.pointSet_difference` and `GAP.pointFinset_difference`: the points of
   `P.difference` are `P - P`.
 * `GAP.isProper_natCast_iff_relations`: for a natural number `t`, a progression is `t`-proper if and
   only if no nonzero relation `v` has `|v i| ≤ t * P.bound i` for all `i`.
@@ -190,22 +190,22 @@ lemma mem_toConvexProgression {P : GAP ι G} {x : G} : x ∈ P.toConvexProgressi
 
 /-- The set of points of a GAP. -/
 @[expose, coe]
-def toSet (P : GAP ι G) : Set G := {x | x ∈ P}
+def pointSet (P : GAP ι G) : Set G := {x | x ∈ P}
 
-instance : CoeTC (GAP ι G) (Set G) := ⟨toSet⟩
+instance : CoeTC (GAP ι G) (Set G) := ⟨pointSet⟩
 
 @[simp, norm_cast]
-lemma mem_toSet {P : GAP ι G} {x : G} : x ∈ (P : Set G) ↔ x ∈ P := .rfl
+lemma mem_pointSet {P : GAP ι G} {x : G} : x ∈ (P : Set G) ↔ x ∈ P := .rfl
 
 @[simp]
-lemma toSet_toConvexProgression (P : GAP ι G) : (P.toConvexProgression : Set G) = P := rfl
+lemma pointSet_toConvexProgression (P : GAP ι G) : (P.toConvexProgression : Set G) = P := rfl
 
 /-- The lattice points of the body of a GAP `P` are the points with integer coordinates `v` with
 `0 ≤ v ≤ P.bound`. -/
-private lemma latticePoints_eq (P : GAP ι G) :
-    P.toConvexProgression.latticePoints =
+private lemma coeffs_eq (P : GAP ι G) :
+    P.toConvexProgression.coeffs =
       ((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.symm '' Set.Icc 0 fun i ↦ (P.bound i : ℤ) := by
-  rw [ConvexProgression.latticePoints, toConvexProgression_body, setOf_mem_Icc_eq_image]
+  rw [ConvexProgression.coeffs, toConvexProgression_body, setOf_mem_Icc_eq_image]
 
 /-- The homomorphism of a GAP sends the lattice point with integer coordinates `v` to
 `P.stepsHom v`. -/
@@ -218,7 +218,7 @@ private lemma hom_equivFun_symm (P : GAP ι G) (v : ι → ℤ) :
 `0 ≤ v ≤ P.bound`. -/
 private lemma mem_iff_exists_mem_Icc {P : GAP ι G} {x : G} :
     x ∈ P ↔ ∃ v ∈ Set.Icc 0 fun i ↦ (P.bound i : ℤ), P.origin + P.stepsHom v = x := by
-  rw [← mem_toConvexProgression, ConvexProgression.mem_def, latticePoints_eq, Set.exists_mem_image]
+  rw [← mem_toConvexProgression, ConvexProgression.mem_def, coeffs_eq, Set.exists_mem_image]
   simp only [hom_equivFun_symm, toConvexProgression_origin]
 
 /-- The point of a GAP with prescribed coefficients, read through `GAP.stepsHom`. -/
@@ -239,7 +239,7 @@ lemma mem_iff_exists_point {P : GAP ι G} {x : G} : x ∈ P ↔ ∃ w ≤ P.boun
     exact ⟨fun i ↦ (w i : ℤ), ⟨fun i ↦ by simp, fun i ↦ by grind [hw i]⟩,
       (point_eq_stepsHom ..).symm⟩
 
-lemma toSet_eq_image (P : GAP ι G) : (P : Set G) = P.point '' Set.Iic P.bound := by
+lemma pointSet_eq_image (P : GAP ι G) : (P : Set G) = P.point '' Set.Iic P.bound := by
   ext
   simp [mem_iff_exists_point]
 
@@ -249,37 +249,39 @@ lemma origin_mem (P : GAP ι G) : P.origin ∈ P := P.toConvexProgression.origin
 /-! ### The finset of points and the size of a progression -/
 
 /-- The body of a GAP `P` has `P.size` lattice points. -/
-private lemma ncard_latticePoints (P : GAP ι G) :
-    P.toConvexProgression.latticePoints.ncard = P.size := by
+private lemma ncard_coeffs (P : GAP ι G) :
+    P.toConvexProgression.coeffs.ncard = P.size := by
   classical
-  rw [latticePoints_eq, Set.ncard_image_of_injective _ (LinearEquiv.injective _), ← coe_Icc,
+  rw [coeffs_eq, Set.ncard_image_of_injective _ (LinearEquiv.injective _), ← coe_Icc,
     Set.ncard_coe_finset]
   simp [size, Pi.card_Icc]
 
 /-- The finset of points of a GAP: that of its convex progression. -/
-noncomputable def points (P : GAP ι G) : Finset G := P.toConvexProgression.points
+noncomputable def pointFinset (P : GAP ι G) : Finset G := P.toConvexProgression.pointFinset
 
 @[simp]
-lemma coe_points (P : GAP ι G) : (P.points : Set G) = P := P.toConvexProgression.coe_points
+lemma coe_pointFinset (P : GAP ι G) : (P.pointFinset : Set G) = P :=
+  P.toConvexProgression.coe_pointFinset
 
 @[simp]
-lemma mem_points {P : GAP ι G} {x : G} : x ∈ P.points ↔ x ∈ P :=
-  P.toConvexProgression.mem_points
+lemma mem_pointFinset {P : GAP ι G} {x : G} : x ∈ P.pointFinset ↔ x ∈ P :=
+  P.toConvexProgression.mem_pointFinset
 
-lemma point_mem_points {P : GAP ι G} {w : ι → ℕ} (hw : w ≤ P.bound) : P.point w ∈ P.points :=
-  mem_points.2 <| mem_iff_exists_point.2 ⟨w, hw, rfl⟩
+lemma point_mem_pointFinset {P : GAP ι G} {w : ι → ℕ} (hw : w ≤ P.bound) :
+    P.point w ∈ P.pointFinset :=
+  mem_pointFinset.2 <| mem_iff_exists_point.2 ⟨w, hw, rfl⟩
 
-lemma points_eq_image [DecidableEq ι] [DecidableEq G] (P : GAP ι G) :
-    P.points = (Iic P.bound).image P.point :=
-  coe_injective <| by simp [toSet_eq_image]
+lemma pointFinset_eq_image [DecidableEq ι] [DecidableEq G] (P : GAP ι G) :
+    P.pointFinset = (Iic P.bound).image P.point :=
+  coe_injective <| by simp [pointSet_eq_image]
 
-lemma card_points (P : GAP ι G) : #P.points = (P : Set G).ncard :=
-  P.toConvexProgression.card_points
+lemma card_pointFinset (P : GAP ι G) : #P.pointFinset = (P : Set G).ncard :=
+  P.toConvexProgression.card_pointFinset
 
 /-- A GAP `P` has at most `P.size` elements. -/
-lemma card_points_le_size (P : GAP ι G) : #P.points ≤ P.size := by
-  rw [card_points, ← ncard_latticePoints]
-  exact P.toConvexProgression.ncard_toSet_le
+lemma card_pointFinset_le_size (P : GAP ι G) : #P.pointFinset ≤ P.size := by
+  rw [card_pointFinset, ← ncard_coeffs]
+  exact P.toConvexProgression.ncard_pointSet_le
 
 /-! ### Concatenation -/
 
@@ -300,13 +302,13 @@ lemma mem_concat {P : GAP ι G} {Q : GAP κ G} {x : G} :
     exact ⟨Sum.elim u v, Sum.elim_le_elim_iff.2 ⟨hu, hv⟩, by simp⟩
 
 @[simp]
-lemma toSet_concat (P : GAP ι G) (Q : GAP κ G) : (concat P Q : Set G) = P + Q := by
+lemma pointSet_concat (P : GAP ι G) (Q : GAP κ G) : (concat P Q : Set G) = P + Q := by
   ext
   simp [mem_concat, Set.mem_add]
 
 @[simp]
-lemma points_concat [DecidableEq G] (P : GAP ι G) (Q : GAP κ G) :
-    (concat P Q).points = P.points + Q.points :=
+lemma pointFinset_concat [DecidableEq G] (P : GAP ι G) (Q : GAP κ G) :
+    (concat P Q).pointFinset = P.pointFinset + Q.pointFinset :=
   coe_injective <| by simp
 
 @[simp]
@@ -323,7 +325,7 @@ private lemma mem_nsmul {t : ℕ} {P : GAP ι G} {x : G} :
 lemma mem_zero_nsmul {P : GAP ι G} {x : G} : x ∈ 0 • P ↔ x = 0 := by
   simp [mem_nsmul, eq_comm]
 
-lemma toSet_zero_nsmul (P : GAP ι G) : ((0 • P : GAP ι G) : Set G) = 0 := by
+lemma pointSet_zero_nsmul (P : GAP ι G) : ((0 • P : GAP ι G) : Set G) = 0 := by
   ext
   simp
 
@@ -342,20 +344,20 @@ lemma mem_succ_nsmul {t : ℕ} {P : GAP ι G} {x : G} :
     refine ⟨u + v, fun i ↦ (by grind [Pi.add_apply, hu i, hv i] : _ ≤ (t + 1) * P.bound i), ?_⟩
     simp [succ_nsmul, add_nsmul, sum_add_distrib, add_add_add_comm]
 
-lemma toSet_succ_nsmul (t : ℕ) (P : GAP ι G) :
+lemma pointSet_succ_nsmul (t : ℕ) (P : GAP ι G) :
     (((t + 1) • P : GAP ι G) : Set G) = (t • P : GAP ι G) + P := by
   ext
   simp [mem_succ_nsmul, Set.mem_add]
 
 @[simp, norm_cast]
-lemma toSet_nsmul (t : ℕ) (P : GAP ι G) : ((t • P : GAP ι G) : Set G) = t • (P : Set G) := by
+lemma pointSet_nsmul (t : ℕ) (P : GAP ι G) : ((t • P : GAP ι G) : Set G) = t • (P : Set G) := by
   induction t with
-  | zero => simp [toSet_zero_nsmul]
-  | succ t ih => rw [toSet_succ_nsmul, ih, succ_nsmul]
+  | zero => simp [pointSet_zero_nsmul]
+  | succ t ih => rw [pointSet_succ_nsmul, ih, succ_nsmul]
 
 @[simp]
-lemma points_nsmul [DecidableEq G] (t : ℕ) (P : GAP ι G) :
-    (t • P).points = t • P.points :=
+lemma pointFinset_nsmul [DecidableEq G] (t : ℕ) (P : GAP ι G) :
+    (t • P).pointFinset = t • P.pointFinset :=
   coe_injective <| by simp
 
 /-! ### Translates -/
@@ -365,13 +367,13 @@ lemma mem_vadd {c x : G} {P : GAP ι G} : x ∈ c +ᵥ P ↔ ∃ y ∈ P, c + y 
   P.toConvexProgression.mem_vadd
 
 @[simp, norm_cast]
-lemma toSet_vadd (c : G) (P : GAP ι G) : ((c +ᵥ P : GAP ι G) : Set G) = c +ᵥ (P : Set G) :=
-  P.toConvexProgression.toSet_vadd c
+lemma pointSet_vadd (c : G) (P : GAP ι G) : ((c +ᵥ P : GAP ι G) : Set G) = c +ᵥ (P : Set G) :=
+  P.toConvexProgression.pointSet_vadd c
 
 @[simp]
-lemma points_vadd [DecidableEq G] (c : G) (P : GAP ι G) :
-    (c +ᵥ P).points = c +ᵥ P.points :=
-  P.toConvexProgression.points_vadd c
+lemma pointFinset_vadd [DecidableEq G] (c : G) (P : GAP ι G) :
+    (c +ᵥ P).pointFinset = c +ᵥ P.pointFinset :=
+  P.toConvexProgression.pointFinset_vadd c
 
 /-! ### Progressions of subset sums -/
 
@@ -405,13 +407,13 @@ lemma mem_cons {a x : G} {P : GAP ι G} : x ∈ cons a P ↔ x ∈ P ∨ ∃ y �
         by simp [Function.comp_def]⟩
 
 @[simp]
-lemma toSet_cons (a : G) (P : GAP ι G) : (cons a P : Set G) = {0, a} + P := by
+lemma pointSet_cons (a : G) (P : GAP ι G) : (cons a P : Set G) = {0, a} + P := by
   ext
   simp [mem_cons, Set.mem_add]
 
 @[simp]
-lemma points_cons [DecidableEq G] (a : G) (P : GAP ι G) :
-    (cons a P).points = {0, a} + P.points :=
+lemma pointFinset_cons [DecidableEq G] (a : G) (P : GAP ι G) :
+    (cons a P).pointFinset = {0, a} + P.pointFinset :=
   coe_injective <| by simp
 
 omit [AddCommGroup G] in
@@ -452,13 +454,13 @@ lemma mem_difference {P : GAP ι G} {x : G} :
       point_difference_eq_sub P fun i ↦ by grind [Pi.add_apply, Pi.sub_apply, hv i]⟩
 
 @[simp]
-lemma toSet_difference (P : GAP ι G) : (P.difference : Set G) = P - P := by
+lemma pointSet_difference (P : GAP ι G) : (P.difference : Set G) = P - P := by
   ext
   simp [mem_difference, Set.mem_sub]
 
 @[simp]
-lemma points_difference [DecidableEq G] (P : GAP ι G) :
-    P.difference.points = P.points - P.points :=
+lemma pointFinset_difference [DecidableEq G] (P : GAP ι G) :
+    P.difference.pointFinset = P.pointFinset - P.pointFinset :=
   coe_injective <| by simp
 
 lemma size_difference_le (P : GAP ι G) : P.difference.size ≤ 2 ^ Fintype.card ι * P.size := by
@@ -481,8 +483,8 @@ lemma isProper_nsmul_iff (s : ℕ) (t : ℝ) (P : GAP ι G) :
 /-- For a natural number `t`, a GAP `P` is `t`-proper if and only if `t • P` has `(t • P).size`
 elements. -/
 lemma isProper_natCast_iff_card_eq_size (t : ℕ) (P : GAP ι G) :
-    P.IsProper (t : ℝ) ↔ #(t • P).points = (t • P).size := by
-  rw [← mul_one (t : ℝ), ← isProper_nsmul_iff, card_points, ← ncard_latticePoints]
+    P.IsProper (t : ℝ) ↔ #(t • P).pointFinset = (t • P).size := by
+  rw [← mul_one (t : ℝ), ← isProper_nsmul_iff, card_pointFinset, ← ncard_coeffs]
   exact (t • P).toConvexProgression.isProper_one_iff_ncard
 
 /-- The lattice of relations among the steps of a GAP: the kernel of `P.stepsHom`, that is, the

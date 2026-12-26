@@ -31,21 +31,23 @@ every `M` with `[M.IsLattice K]` is discrete, but this is not yet in Mathlib.
 
 * `ConvexProgression K M G`: a convex progression in `G` with lattice `M`, whose body is compact,
   `K`-convex and contains `0`.
-* `ConvexProgression.latticePoints`: the lattice points of the body.
-* `ConvexProgression.toSet`: the set of points of a convex progression.
-* `ConvexProgression.points`: the finset of points of a convex progression with a discrete lattice.
+* `ConvexProgression.coeffs`: the coefficients, that is the lattice points of the body.
+* `ConvexProgression.pointSet`: the set of points of a convex progression.
+* `ConvexProgression.pointFinset`: the finset of points of a convex progression with a discrete
+  lattice.
 * `ConvexProgression.IsProper t`: `hom` is injective on the lattice points of `t • body`.
 * `c +ᵥ P`: the translate of `P`, with origin `c + P.origin`.
 * `ConvexProgression.relations`: the kernel of `hom`.
 
 ## Main statements
 
-* `ConvexProgression.finite_latticePoints`: the body has finitely many lattice points in a discrete
+* `ConvexProgression.finite_coeffs`: the body has finitely many lattice points in a discrete
   lattice.
 * `ConvexProgression.isProper_one_iff_ncard`: a convex progression is `1`-proper if and only if it
   has as many points as its body has lattice points.
-* `ConvexProgression.mem_vadd`, `ConvexProgression.toSet_vadd` and `ConvexProgression.points_vadd`:
-  the points of `c +ᵥ P` are the translates by `c` of the points of `P`.
+* `ConvexProgression.mem_vadd`, `ConvexProgression.pointSet_vadd` and
+  `ConvexProgression.pointFinset_vadd`: the points of `c +ᵥ P` are the translates by `c` of the
+  points of `P`.
 * `ConvexProgression.isProper_iff_relations`: `P` is `t`-proper if and only if no nonzero relation
   is a difference of two lattice points of `t • body`.
 * `ConvexProgression.IsProper.mono`: being `b`-proper implies being `a`-proper for all
@@ -100,32 +102,32 @@ variable {K R V G : Type*} [Semiring K] [PartialOrder K] [Semiring R] [AddCommMo
   [Module R V] [SMul K V] [TopologicalSpace V] {M : Submodule R V} [AddCommGroup G]
   {P : ConvexProgression K M G}
 
-/-- The lattice points of the body of `P`: the `ℓ : M` that lie in `P.body`. -/
+/-- The coefficients of `P`: the lattice points of its body, that is the `ℓ : M` in `P.body`. -/
 @[expose]
-def latticePoints (P : ConvexProgression K M G) : Set M := {ℓ | (ℓ : V) ∈ P.body}
+def coeffs (P : ConvexProgression K M G) : Set M := {ℓ | (ℓ : V) ∈ P.body}
 
 @[simp]
-lemma mem_latticePoints {ℓ : M} : ℓ ∈ P.latticePoints ↔ (ℓ : V) ∈ P.body := .rfl
+lemma mem_coeffs {ℓ : M} : ℓ ∈ P.coeffs ↔ (ℓ : V) ∈ P.body := .rfl
 
 /-- An element `x` belongs to a convex progression `P` if `x = P.origin + P.hom ℓ` for some lattice
 point `ℓ` of `P.body`. -/
 instance : Membership G (ConvexProgression K M G) where
-  mem P x := ∃ ℓ ∈ P.latticePoints, P.origin + P.hom ℓ = x
+  mem P x := ∃ ℓ ∈ P.coeffs, P.origin + P.hom ℓ = x
 
-lemma mem_def {x : G} : x ∈ P ↔ ∃ ℓ ∈ P.latticePoints, P.origin + P.hom ℓ = x := .rfl
+lemma mem_def {x : G} : x ∈ P ↔ ∃ ℓ ∈ P.coeffs, P.origin + P.hom ℓ = x := .rfl
 
 /-- The set of points of a convex progression. -/
 @[expose, coe]
-def toSet (P : ConvexProgression K M G) : Set G := {x | x ∈ P}
+def pointSet (P : ConvexProgression K M G) : Set G := {x | x ∈ P}
 
-instance : CoeTC (ConvexProgression K M G) (Set G) := ⟨toSet⟩
+instance : CoeTC (ConvexProgression K M G) (Set G) := ⟨pointSet⟩
 
 @[simp, norm_cast]
-lemma mem_toSet {x : G} : x ∈ (P : Set G) ↔ x ∈ P := .rfl
+lemma mem_pointSet {x : G} : x ∈ (P : Set G) ↔ x ∈ P := .rfl
 
 /-- The points of a convex progression are the image of the lattice points of its body. -/
-lemma toSet_eq_image (P : ConvexProgression K M G) :
-    (P : Set G) = (fun ℓ ↦ P.origin + P.hom ℓ) '' P.latticePoints :=
+lemma pointSet_eq_image (P : ConvexProgression K M G) :
+    (P : Set G) = (fun ℓ ↦ P.origin + P.hom ℓ) '' P.coeffs :=
   rfl
 
 /-- A convex progression is `t`-proper if `hom` is injective on the lattice points of
@@ -154,7 +156,7 @@ lemma mem_vadd {c x : G} : x ∈ c +ᵥ P ↔ ∃ y ∈ P, c + y = x := by
     exact ⟨ℓ, hℓ, add_assoc ..⟩
 
 @[simp, norm_cast]
-lemma toSet_vadd (c : G) (P : ConvexProgression K M G) :
+lemma pointSet_vadd (c : G) (P : ConvexProgression K M G) :
     ((c +ᵥ P : ConvexProgression K M G) : Set G) = c +ᵥ (P : Set G) := by
   ext
   simp [mem_vadd, Set.mem_vadd_set]
@@ -200,42 +202,42 @@ variable {K R V G : Type*} [Semiring K] [PartialOrder K] [Ring R] [AddCommGroup 
 
 /-- The body has finitely many lattice points in a discrete lattice, because it is compact and the
 lattice is closed. -/
-lemma finite_latticePoints (P : ConvexProgression K M G) : P.latticePoints.Finite :=
+lemma finite_coeffs (P : ConvexProgression K M G) : P.coeffs.Finite :=
   have : DiscreteTopology M.toAddSubgroup := inferInstanceAs (DiscreteTopology M)
   ((AddSubgroup.isClosed_of_discreteTopology (U := M.toAddSubgroup)).isClosedEmbedding_subtypeVal
     |>.isCompact_preimage P.isCompact_body).finite_of_discrete
 
 /-- The finset of points of a convex progression with a discrete lattice. -/
-noncomputable def points (P : ConvexProgression K M G) : Finset G :=
-  (P.finite_latticePoints.image fun ℓ ↦ P.origin + P.hom ℓ).toFinset
+noncomputable def pointFinset (P : ConvexProgression K M G) : Finset G :=
+  (P.finite_coeffs.image fun ℓ ↦ P.origin + P.hom ℓ).toFinset
 
 @[simp]
-lemma coe_points (P : ConvexProgression K M G) : (P.points : Set G) = P :=
+lemma coe_pointFinset (P : ConvexProgression K M G) : (P.pointFinset : Set G) = P :=
   Set.Finite.coe_toFinset _
 
 @[simp]
-lemma mem_points {P : ConvexProgression K M G} {x : G} : x ∈ P.points ↔ x ∈ P :=
+lemma mem_pointFinset {P : ConvexProgression K M G} {x : G} : x ∈ P.pointFinset ↔ x ∈ P :=
   Set.Finite.mem_toFinset _
 
-lemma card_points (P : ConvexProgression K M G) : #P.points = (P : Set G).ncard :=
+lemma card_pointFinset (P : ConvexProgression K M G) : #P.pointFinset = (P : Set G).ncard :=
   (Set.ncard_eq_toFinset_card _ _).symm
 
 /-- A convex progression has at most as many points as its body has lattice points. -/
-lemma ncard_toSet_le (P : ConvexProgression K M G) :
-    (P : Set G).ncard ≤ P.latticePoints.ncard := by
-  rw [toSet_eq_image]
-  exact Set.ncard_image_le P.finite_latticePoints
+lemma ncard_pointSet_le (P : ConvexProgression K M G) :
+    (P : Set G).ncard ≤ P.coeffs.ncard := by
+  rw [pointSet_eq_image]
+  exact Set.ncard_image_le P.finite_coeffs
 
 /-- A convex progression is `1`-proper if and only if it has as many points as its body has lattice
 points. -/
 lemma isProper_one_iff_ncard (P : ConvexProgression K M G) :
-    P.IsProper 1 ↔ (P : Set G).ncard = P.latticePoints.ncard := by
-  rw [toSet_eq_image, Set.ncard_image_iff P.finite_latticePoints, IsProper, one_smul]
+    P.IsProper 1 ↔ (P : Set G).ncard = P.coeffs.ncard := by
+  rw [pointSet_eq_image, Set.ncard_image_iff P.finite_coeffs, IsProper, one_smul]
   exact ⟨(add_right_injective P.origin).comp_injOn, Set.InjOn.of_comp⟩
 
 @[simp]
-lemma points_vadd [DecidableEq G] (c : G) (P : ConvexProgression K M G) :
-    (c +ᵥ P).points = c +ᵥ P.points :=
+lemma pointFinset_vadd [DecidableEq G] (c : G) (P : ConvexProgression K M G) :
+    (c +ᵥ P).pointFinset = c +ᵥ P.pointFinset :=
   coe_injective <| by simp
 
 end Topology
