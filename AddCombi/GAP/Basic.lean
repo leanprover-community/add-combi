@@ -37,7 +37,7 @@ distinct.
 * `GAP.points`: the finset of points.
 * `GAP.point`: the point with given coefficients.
 * `GAP.size`: the number `∏ i, (P.bound i + 1)` of coefficient vectors.
-* `GAP.append`: the concatenation of two progressions, with steps indexed by `ι ⊕ κ`.
+* `GAP.concat`: the concatenation of two progressions, with steps indexed by `ι ⊕ κ`.
 * `GAP.cons a P`: the progression `P` with the step `a` of length `2` added, with steps indexed by
   `Option ι`.
 * `GAP.difference P`: the progression with the steps of `P`, the bound `2 • P.bound` and the origin
@@ -51,7 +51,7 @@ distinct.
 * `GAP.isProper_natCast_iff_card_eq_size`: for a natural number `t`, a GAP `P` is `t`-proper if and
   only if `t • P` has `(t • P).size` elements.
 * `GAP.isProper_nsmul_iff`: the multiple `s • P` is `t`-proper if and only if `P` is `s * t`-proper.
-* `GAP.mem_append`, `GAP.coe_append` and `GAP.points_append`: the points of `GAP.append P Q` are the
+* `GAP.mem_concat`, `GAP.coe_concat` and `GAP.points_concat`: the points of `GAP.concat P Q` are the
   sums of a point of `P` and a point of `Q`.
 * `GAP.mem_succ_nsmul`, `GAP.coe_nsmul` and `GAP.points_nsmul`: the points of `t • P` are the sums
   of `t` points of `P`.
@@ -144,7 +144,7 @@ instance : SMul ℕ (GAP ι G) where
 /-- The concatenation of two progressions adds the origins and concatenates the steps and the
 bounds, so that its points are the sums of a point of `P` and a point of `Q`. -/
 @[expose, simps]
-def append (P : GAP ι G) (Q : GAP κ G) : GAP (ι ⊕ κ) G where
+def concat (P : GAP ι G) (Q : GAP κ G) : GAP (ι ⊕ κ) G where
   origin := P.origin + Q.origin
   step := Sum.elim P.step Q.step
   bound := Sum.elim P.bound Q.bound
@@ -284,33 +284,33 @@ lemma card_points_le_size (P : GAP ι G) : #P.points ≤ P.size := by
 /-! ### Concatenation -/
 
 @[simp]
-private lemma point_append (P : GAP ι G) (Q : GAP κ G) (w : ι ⊕ κ → ℕ) :
-    (append P Q).point w = P.point (w ∘ .inl) + Q.point (w ∘ .inr) := by
+private lemma point_concat (P : GAP ι G) (Q : GAP κ G) (w : ι ⊕ κ → ℕ) :
+    (concat P Q).point w = P.point (w ∘ .inl) + Q.point (w ∘ .inr) := by
   simp [point, add_add_add_comm]
 
-/-- The points of `GAP.append P Q` are the sums of a point of `P` and a point of `Q`. -/
-lemma mem_append {P : GAP ι G} {Q : GAP κ G} {x : G} :
-    x ∈ append P Q ↔ ∃ y ∈ P, ∃ z ∈ Q, y + z = x := by
+/-- The points of `GAP.concat P Q` are the sums of a point of `P` and a point of `Q`. -/
+lemma mem_concat {P : GAP ι G} {Q : GAP κ G} {x : G} :
+    x ∈ concat P Q ↔ ∃ y ∈ P, ∃ z ∈ Q, y + z = x := by
   simp only [mem_iff_exists_point]
   constructor
   · rintro ⟨w, hw, rfl⟩
     exact ⟨_, ⟨w ∘ .inl, fun i ↦ hw (.inl i), rfl⟩, _, ⟨w ∘ .inr, fun i ↦ hw (.inr i), rfl⟩,
-      (point_append ..).symm⟩
+      (point_concat ..).symm⟩
   · rintro ⟨_, ⟨u, hu, rfl⟩, _, ⟨v, hv, rfl⟩, rfl⟩
     exact ⟨Sum.elim u v, Sum.elim_le_elim_iff.2 ⟨hu, hv⟩, by simp⟩
 
 @[simp]
-lemma coe_append (P : GAP ι G) (Q : GAP κ G) : (append P Q : Set G) = P + Q := by
+lemma coe_concat (P : GAP ι G) (Q : GAP κ G) : (concat P Q : Set G) = P + Q := by
   ext
-  simp [mem_append, Set.mem_add]
+  simp [mem_concat, Set.mem_add]
 
 @[simp]
-lemma points_append [DecidableEq G] (P : GAP ι G) (Q : GAP κ G) :
-    (append P Q).points = P.points + Q.points :=
+lemma points_concat [DecidableEq G] (P : GAP ι G) (Q : GAP κ G) :
+    (concat P Q).points = P.points + Q.points :=
   coe_injective <| by simp
 
 @[simp]
-lemma size_append (P : GAP ι G) (Q : GAP κ G) : (append P Q).size = P.size * Q.size := by
+lemma size_concat (P : GAP ι G) (Q : GAP κ G) : (concat P Q).size = P.size * Q.size := by
   simp [size, Fintype.prod_sum_type]
 
 /-! ### Multiples -/
