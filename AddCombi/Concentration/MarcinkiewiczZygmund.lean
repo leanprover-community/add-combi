@@ -15,6 +15,7 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Probability.IdentDistribIndep
 import Mathlib.Tactic.Positivity.Finset
 
 /-!
@@ -114,7 +115,7 @@ private lemma integrable_sum_norm_sq_pow (memLp_X : ∀ i ∈ A, MemLp (X i) (2 
     Integrable (fun ω ↦ (∑ i ∈ A, ‖X i ω‖ ^ 2) ^ m) μ := by
   have : MemLp (fun ω ↦ ∑ i ∈ A, ‖X i ω‖ ^ 2) m μ := by
     refine memLp_finsetSum A fun i hi ↦ ?_
-    have := (memLp_X i hi).norm_rpow_div 2
+    have := (memLp_X i hi).norm_rpow_div (.inr two_ne_zero) ENNReal.ofNat_ne_top
     simp only [ENNReal.toReal_ofNat, Real.rpow_two] at this
     rwa [mul_comm, ENNReal.mul_div_cancel_right two_ne_zero ENNReal.ofNat_ne_top] at this
   refine this.integrable_norm_pow'.congr (.of_forall fun ω ↦ ?_)
@@ -139,7 +140,7 @@ private lemma integrable_sum_norm_sq_rpow {p : ℝ≥0} (memLp_X : ∀ i ∈ A, 
     Integrable (fun ω ↦ (∑ i ∈ A, ‖X i ω‖ ^ 2) ^ (p / 2 : ℝ)) μ := by
   have : MemLp (fun ω ↦ ∑ i ∈ A, ‖X i ω‖ ^ 2) (p / 2) μ := by
     refine memLp_finsetSum A fun i hi ↦ ?_
-    simpa [Real.rpow_two] using (memLp_X i hi).norm_rpow_div 2
+    simpa using (memLp_X i hi).norm_rpow_div (.inr two_ne_zero) ENNReal.ofNat_ne_top
   refine this.integrable_norm_rpow'.congr (.of_forall fun ω ↦ ?_)
   simp [Real.norm_of_nonneg (Finset.sum_nonneg fun i _ ↦ sq_nonneg ‖X i ω‖)]
 
@@ -403,7 +404,7 @@ theorem marcinkiewicz_zygmund_symmetric {p : ℝ≥0} (iIndepFun_X : iIndepFun X
   have integrable_εX (ε : A → Bool) :
       Integrable (fun ω ↦ ‖∑ i, σ (ε i) • X i ω‖ ^ (p : ℝ)) μ := by
     have : MemLp (fun ω ↦ ∑ i : A, σ (ε i) • X i ω) p μ :=
-      memLp_finsetSum _ fun i _ ↦ (memLp_X i i.2).const_smul _
+      memLp_finsetSum _ fun i _ ↦ (memLp_X i i.property).const_smul _
     simpa using this.integrable_norm_rpow'
   calc
     ∫ ω, ‖∑ i ∈ A, X i ω‖ ^ (p : ℝ) ∂μ
@@ -439,7 +440,7 @@ theorem marcinkiewicz_zygmund [CompleteSpace E] {p : ℝ≥0} (hp : 1 ≤ p) (iI
   have one_le_p : (1 : ℝ≥0∞) ≤ p := mod_cast hp
   -- Restrict to the finite index type `A`.
   let Z (i : A) : Ω → E := X i
-  have memLp_Z (i : A) : MemLp (Z i) p μ := memLp_X i i.2
+  have memLp_Z (i : A) : MemLp (Z i) p μ := memLp_X i i.property
   -- Symmetrise: Let `Z' i (ω, ω') = Z i ω - Z i ω'`.
   let Z' (i : A) (ω : Ω × Ω) : E := Z i ω.1 - Z i ω.2
   have memLp_Z' (i : A) : MemLp (Z' i) p (μ.prod μ) :=
@@ -493,7 +494,7 @@ theorem marcinkiewicz_zygmund [CompleteSpace E] {p : ℝ≥0} (hp : 1 ≤ p) (iI
         _ = ‖∫ ω', ∑ i, Z' i (ω, ω') ∂μ‖ ^ (p : ℝ) := by rw [integral_sum]
         _ ≤ ∫ ω', ‖∑ i, Z' i (ω, ω')‖ ^ (p : ℝ) ∂μ :=
           convexOn_norm_rpow.map_integral_le (g := fun x : E ↦ ‖x‖ ^ (p : ℝ))
-            (continuous_norm.rpow_const fun _ ↦ .inr p.2).continuousOn isClosed_univ
+            (continuous_norm.rpow_const fun _ ↦ .inr p.val_nonneg).continuousOn isClosed_univ
             (.of_forall fun _ ↦ Set.mem_univ _) (memLp_sum.integrable one_le_p)
             (by simpa [Function.comp_def] using memLp_sum.integrable_norm_rpow')
     -- Apply the Marcinkiewicz-Zygmund inequality for symmetric random variables to `Z'`.
