@@ -118,6 +118,7 @@ noncomputable def toConvexProgression (P : GAP ι G) :
   body := Set.Icc 0 fun i ↦ (P.bound i : ℝ)
   convex_body := convex_Icc ..
   isCompact_body := isCompact_Icc
+  zero_mem_body := Set.left_mem_Icc.2 fun _ ↦ Nat.cast_nonneg _
 
 /-- The point `origin + ∑ i, w i • step i`. -/
 @[expose]
@@ -243,8 +244,7 @@ lemma coe_eq_image (P : GAP ι G) : (P : Set G) = P.point '' Set.Iic P.bound := 
   simp [mem_iff_exists_point]
 
 @[simp]
-lemma origin_mem (P : GAP ι G) : P.origin ∈ P :=
-  P.toConvexProgression.origin_mem <| Set.left_mem_Icc.2 fun _ ↦ Nat.cast_nonneg _
+lemma origin_mem (P : GAP ι G) : P.origin ∈ P := P.toConvexProgression.origin_mem
 
 /-! ### The finset of points and the size of a progression -/
 

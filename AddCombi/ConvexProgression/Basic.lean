@@ -19,18 +19,18 @@ import Mathlib.Topology.Algebra.OpenSubgroup
 
 Let `K` be an ordered field, `V` a `K`-module and `M : Submodule R V` a lattice in `V`. A convex
 progression in an abelian group `G` with lattice `M` is given by an `origin : G`, a homomorphism
-`hom : M →+ G` and a compact `K`-convex set `body` in `V`. Its points are the elements
-`origin + hom ℓ`, where `ℓ` is a lattice point of `body`, that is an `ℓ : M` that lies in `body`. We
-write `x ∈ P` when `x` is a point of `P`. It is `t`-proper, written `P.IsProper t`, when `hom` is
-injective on the lattice points of `t • body`.
+`hom : M →+ G` and a compact `K`-convex set `body` in `V` containing `0`. Its points are the
+elements `origin + hom ℓ`, where `ℓ` is a lattice point of `body`, that is an `ℓ : M` that lies in
+`body`. We write `x ∈ P` when `x` is a point of `P`. It is `t`-proper, written `P.IsProper t`, when
+`hom` is injective on the lattice points of `t • body`.
 
 The lattice points of the body form a finite set when `M` is discrete. If `R` is discrete in `K`,
 every `M` with `[M.IsLattice K]` is discrete, but this is not yet in Mathlib.
 
 ## Main definitions
 
-* `ConvexProgression K M G`: a convex progression in `G` with lattice `M`, whose body is compact
-  and `K`-convex.
+* `ConvexProgression K M G`: a convex progression in `G` with lattice `M`, whose body is compact,
+  `K`-convex and contains `0`.
 * `ConvexProgression.latticePoints`: the lattice points of the body.
 * `ConvexProgression.toSet`: the set of points of a convex progression.
 * `ConvexProgression.points`: the finset of points of a convex progression with a discrete lattice.
@@ -48,8 +48,8 @@ every `M` with `[M.IsLattice K]` is discrete, but this is not yet in Mathlib.
   the points of `c +ᵥ P` are the translates by `c` of the points of `P`.
 * `ConvexProgression.isProper_iff_relations`: `P` is `t`-proper if and only if no nonzero relation
   is a difference of two lattice points of `t • body`.
-* `ConvexProgression.IsProper.mono`: if the body contains `0`, then being `b`-proper implies being
-  `a`-proper for all `0 ≤ a ≤ b`.
+* `ConvexProgression.IsProper.mono`: being `b`-proper implies being `a`-proper for all
+  `0 ≤ a ≤ b`.
 
 ## References
 
@@ -75,7 +75,7 @@ open scoped Pointwise
 
 -- TODO: Generalize `ConvexBody` to ordered fields and use it for `body`.
 /-- A convex progression with lattice `M`: the set of the elements `origin + hom ℓ`, where `ℓ : M`
-lies in the compact `K`-convex set `body`. -/
+lies in the compact `K`-convex set `body` containing `0`. -/
 structure ConvexProgression (K : Type*) {R V : Type*} [Semiring K] [PartialOrder K] [Semiring R]
     [AddCommMonoid V] [Module R V] [SMul K V] [TopologicalSpace V] (M : Submodule R V)
     (G : Type*) [AddCommGroup G] where
@@ -89,6 +89,8 @@ structure ConvexProgression (K : Type*) {R V : Type*} [Semiring K] [PartialOrder
   convex_body : Convex K body
   /-- The body is compact. -/
   isCompact_body : IsCompact body
+  /-- The body contains `0`. -/
+  zero_mem_body : 0 ∈ body
 
 namespace ConvexProgression
 
@@ -132,8 +134,9 @@ lemma coe_eq_image (P : ConvexProgression K M G) :
 def IsProper (t : K) (P : ConvexProgression K M G) : Prop :=
   Set.InjOn P.hom {ℓ : M | (ℓ : V) ∈ t • P.body}
 
-/-- The origin is a point of a convex progression whose body contains `0`. -/
-lemma origin_mem (h₀ : 0 ∈ P.body) : P.origin ∈ P := ⟨0, h₀, by simp⟩
+/-- The origin is a point of a convex progression. -/
+@[simp]
+lemma origin_mem (P : ConvexProgression K M G) : P.origin ∈ P := ⟨0, P.zero_mem_body, by simp⟩
 
 /-! ### Translates -/
 
@@ -257,12 +260,11 @@ variable {K R V G : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [Se
   [AddCommGroup V] [Module R V] [Module K V] [TopologicalSpace V] {M : Submodule R V}
   [AddCommGroup G] {P : ConvexProgression K M G}
 
-/-- If the body contains `0`, then being `b`-proper implies being `a`-proper for all
-`0 ≤ a ≤ b`. -/
+/-- Being `b`-proper implies being `a`-proper for all `0 ≤ a ≤ b`. -/
 @[gcongr]
-lemma IsProper.mono (h₀ : 0 ∈ P.body) {a b : K} (ha : 0 ≤ a) (hab : a ≤ b) (h : P.IsProper b) :
-    P.IsProper a :=
-  Set.InjOn.mono (fun _ hℓ ↦ (P.convex_body.starConvex h₀).smul_subset_smul ha hab hℓ) h
+lemma IsProper.mono {a b : K} (ha : 0 ≤ a) (hab : a ≤ b) (h : P.IsProper b) : P.IsProper a :=
+  Set.InjOn.mono
+    (fun _ hℓ ↦ (P.convex_body.starConvex P.zero_mem_body).smul_subset_smul ha hab hℓ) h
 
 end Field
 
