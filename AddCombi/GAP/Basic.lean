@@ -249,7 +249,8 @@ lemma origin_mem (P : GAP ι G) : P.origin ∈ P := P.toConvexProgression.origin
 /-! ### The finset of points and the size of a progression -/
 
 /-- The body of a GAP `P` has `P.size` lattice points. -/
-private lemma ncard_coeffs (P : GAP ι G) :
+@[simp]
+lemma ncard_coeffs (P : GAP ι G) :
     P.toConvexProgression.coeffs.ncard = P.size := by
   classical
   rw [coeffs_eq, Set.ncard_image_of_injective _ (LinearEquiv.injective _), ← coe_Icc,
