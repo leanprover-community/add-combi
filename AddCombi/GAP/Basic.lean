@@ -286,7 +286,7 @@ lemma card_pointFinset_le_size (P : GAP ι G) : #P.pointFinset ≤ P.size := by
 /-! ### Concatenation -/
 
 @[simp]
-private lemma point_concat (P : GAP ι G) (Q : GAP κ G) (w : ι ⊕ κ → ℕ) :
+lemma point_concat (P : GAP ι G) (Q : GAP κ G) (w : ι ⊕ κ → ℕ) :
     (concat P Q).point w = P.point (w ∘ .inl) + Q.point (w ∘ .inr) := by
   simp [point, add_add_add_comm]
 
@@ -386,7 +386,7 @@ def cons (a : G) (P : GAP ι G) : GAP (Option ι) G where
   bound o := o.elim 1 P.bound
 
 @[simp]
-private lemma point_cons (a : G) (P : GAP ι G) (w : Option ι → ℕ) :
+lemma point_cons (a : G) (P : GAP ι G) (w : Option ι → ℕ) :
     (cons a P).point w = w none • a + P.point (w ∘ some) := by
   simp [point, add_left_comm]
 
