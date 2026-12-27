@@ -40,7 +40,7 @@ distinct.
 * `GAP.concat`: the concatenation of two progressions, with steps indexed by `ι ⊕ κ`.
 * `GAP.cons a P`: the progression `P` with the step `a` of length `2` added, with steps indexed by
   `Option ι`.
-* `GAP.difference P`: the progression with the steps of `P`, the bound `2 • P.bound` and the origin
+* `GAP.subSelf P`: the progression with the steps of `P`, the bound `2 • P.bound` and the origin
   `-∑ i, P.bound i • P.step i`.
 * `GAP.relations`: the kernel of `P.stepsHom`.
 
@@ -59,8 +59,8 @@ distinct.
   translates by `c` of the points of `P`.
 * `GAP.mem_cons`, `GAP.pointSet_cons` and `GAP.pointFinset_cons`: the points of `GAP.cons a P` are
   `{0, a} + P`.
-* `GAP.mem_difference`, `GAP.pointSet_difference` and `GAP.pointFinset_difference`: the points of
-  `P.difference` are `P - P`.
+* `GAP.mem_subSelf`, `GAP.pointSet_subSelf` and `GAP.pointFinset_subSelf`: the points of
+  `P.subSelf` are `P - P`.
 * `GAP.isProper_natCast_iff_relations`: for a natural number `t`, a progression is `t`-proper if and
   only if no nonzero relation `v` has `|v i| ≤ t * P.bound i` for all `i`.
 
@@ -427,45 +427,44 @@ lemma size_cons (a : G) (P : GAP ι G) : (cons a P).size = 2 * P.size := by
 /-- The progression with the steps of `P`, the bound `2 • P.bound` and the origin
 `-∑ i, P.bound i • P.step i`. Its points are `P - P`. -/
 @[expose, simps]
-def difference (P : GAP ι G) : GAP ι G where
+def subSelf (P : GAP ι G) : GAP ι G where
   origin := -∑ i, P.bound i • P.step i
   step := P.step
   bound := 2 • P.bound
 
-/-- The point of `P.difference` with coefficients `w` is the difference of the points of `P` with
+/-- The point of `P.subSelf` with coefficients `w` is the difference of the points of `P` with
 coefficients `u` and `v` when `w + v = u + P.bound`. -/
-private lemma point_difference_eq_sub (P : GAP ι G) {u v w : ι → ℕ}
-    (h : ∀ i, w i + v i = u i + P.bound i) : P.difference.point w = P.point u - P.point v := by
-  simp only [point, difference_origin, difference_step]
+private lemma point_subSelf_eq_sub (P : GAP ι G) {u v w : ι → ℕ}
+    (h : ∀ i, w i + v i = u i + P.bound i) : P.subSelf.point w = P.point u - P.point v := by
+  simp only [point, subSelf_origin, subSelf_step]
   rw [add_sub_add_left_eq_sub, neg_add_eq_sub, sub_eq_sub_iff_add_eq_add]
   simp only [← sum_add_distrib, ← add_nsmul, h]
 
-/-- The points of `P.difference` are the differences of two points of `P`. -/
-lemma mem_difference {P : GAP ι G} {x : G} :
-    x ∈ P.difference ↔ ∃ y ∈ P, ∃ z ∈ P, y - z = x := by
+/-- The points of `P.subSelf` are the differences of two points of `P`. -/
+lemma mem_subSelf {P : GAP ι G} {x : G} : x ∈ P.subSelf ↔ ∃ y ∈ P, ∃ z ∈ P, y - z = x := by
   simp only [mem_iff_exists_point]
   constructor
   · rintro ⟨w, hw : ∀ i, w i ≤ 2 * P.bound i, rfl⟩
     refine ⟨_, ⟨fun i ↦ min (w i) (P.bound i), fun i ↦ min_le_right _ _, rfl⟩, _,
       ⟨fun i ↦ P.bound i + min (w i) (P.bound i) - w i, fun i ↦ by grind, rfl⟩,
-      (point_difference_eq_sub P fun i ↦ by grind [hw i]).symm⟩
+      (point_subSelf_eq_sub P fun i ↦ by grind [hw i]).symm⟩
   · rintro ⟨_, ⟨u, hu, rfl⟩, _, ⟨v, hv, rfl⟩, rfl⟩
     exact ⟨u + (P.bound - v),
       fun i ↦ (by grind [Pi.add_apply, Pi.sub_apply, hu i, hv i] : _ ≤ 2 * P.bound i),
-      point_difference_eq_sub P fun i ↦ by grind [Pi.add_apply, Pi.sub_apply, hv i]⟩
+      point_subSelf_eq_sub P fun i ↦ by grind [Pi.add_apply, Pi.sub_apply, hv i]⟩
 
 @[simp]
-lemma pointSet_difference (P : GAP ι G) : (P.difference : Set G) = P - P := by
+lemma pointSet_subSelf (P : GAP ι G) : (P.subSelf : Set G) = P - P := by
   ext
-  simp [mem_difference, Set.mem_sub]
+  simp [mem_subSelf, Set.mem_sub]
 
 @[simp]
-lemma pointFinset_difference [DecidableEq G] (P : GAP ι G) :
-    P.difference.pointFinset = P.pointFinset - P.pointFinset :=
+lemma pointFinset_subSelf [DecidableEq G] (P : GAP ι G) :
+    P.subSelf.pointFinset = P.pointFinset - P.pointFinset :=
   coe_injective <| by simp
 
-lemma size_difference_le (P : GAP ι G) : P.difference.size ≤ 2 ^ Fintype.card ι * P.size := by
-  simp only [size, difference_bound, Pi.smul_apply, smul_eq_mul]
+lemma size_subSelf_le (P : GAP ι G) : P.subSelf.size ≤ 2 ^ Fintype.card ι * P.size := by
+  simp only [size, subSelf_bound, Pi.smul_apply, smul_eq_mul]
   rw [← card_univ, ← prod_const, ← prod_mul_distrib]
   gcongr
   simp [mul_add]
