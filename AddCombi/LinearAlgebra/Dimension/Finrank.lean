@@ -1,9 +1,8 @@
 module
 
-public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import Mathlib.LinearAlgebra.InvariantBasisNumber
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
-import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Dimension of a submodule
@@ -53,4 +52,12 @@ lemma finrank_eq_zero_iff [IsDomain R] [Module.IsTorsionFree R M] [Module.Finite
   Submodule.finrank_eq_zero
 
 end Ring
+
+section DivisionRing
+variable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+
+lemma finrank_strictMono' : StrictMono (Submodule.finrank : Submodule K V → ℕ) :=
+  fun _ _ h ↦ finrank_lt_finrank_of_lt h
+
+end DivisionRing
 end Submodule
