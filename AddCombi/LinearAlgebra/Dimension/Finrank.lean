@@ -25,7 +25,7 @@ namespace Submodule
 section Semiring
 variable {s t : Submodule R M}
 
-lemma finrank_eq_module_finrank (s : Submodule R M) : s.finrank = Module.finrank R s := rfl
+lemma finrank_eq_moduleFinrank (s : Submodule R M) : s.finrank = Module.finrank R s := rfl
 
 @[simp] lemma finrank_bot [Nontrivial R] : (⊥ : Submodule R M).finrank = 0 := _root_.finrank_bot R M
 
@@ -37,7 +37,7 @@ lemma finrank_map_of_injective {f : M →ₗ[R] N} (hf : Function.Injective f) (
   (equivMapOfInjective f hf s).symm.finrank_eq
 
 @[gcongr]
-lemma finrank_le_finrank [StrongRankCondition R] [Module.Finite R t] (h : s ≤ t) :
+lemma finrank_mono' [StrongRankCondition R] [Module.Finite R t] (h : s ≤ t) :
     s.finrank ≤ t.finrank :=
   finrank_mono h
 
