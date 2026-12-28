@@ -14,8 +14,8 @@ public import Mathlib.LinearAlgebra.StdBasis
 public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 public import Mathlib.Topology.Order.Compact
 
-import AddCombi.Mathlib.Algebra.Order.Module.Pointwise
 import AddCombi.Mathlib.Order.Basic
+import Mathlib.Algebra.Module.PointwisePi
 import Mathlib.Algebra.Module.ZLattice.Basic
 
 /-!
@@ -61,8 +61,8 @@ distinct.
   `{0, a} + P`.
 * `GAP.mem_subSelf`, `GAP.pointSet_subSelf` and `GAP.pointFinset_subSelf`: the points of
   `P.subSelf` are `P - P`.
-* `GAP.isProper_natCast_iff_relations`: for a natural number `t`, a progression is `t`-proper if and
-  only if no nonzero relation `v` has `|v i| ≤ t * P.bound i` for all `i`.
+* `GAP.isProper_iff_relations`: for a real number `t`, a progression is `t`-proper if and only if no
+  nonzero relation `v` has `|v i| ≤ |t| * P.bound i` for all `i`.
 
 ## Implementation notes
 
@@ -157,26 +157,33 @@ instance : VAdd G (GAP ι G) where
 /-! ### The box -/
 
 omit [Fintype ι] in
+/-- The lattice points of `t • Set.Icc 0 B` are the integer vectors `v` with `v i` between `0` and
+`t * B i`. -/
+private lemma equivFun_symm_mem_smul_Icc [Finite ι] (t : ℝ) (B : ι → ℕ) (v : ι → ℤ) :
+    (((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.symm v : ι → ℝ) ∈
+        t • Set.Icc 0 (fun i ↦ (B i : ℝ)) ↔
+      ∀ i, (v i : ℝ) ∈ Set.uIcc 0 (t * B i) := by
+  cases nonempty_fintype ι
+  classical
+  rw [← Set.pi_univ_Icc, smul_univ_pi, Set.mem_univ_pi]
+  congr! with i
+  · rw [Pi.smul_apply, ← Set.image_smul, Pi.zero_apply, ← Set.uIcc_of_le (Nat.cast_nonneg _)]
+    simp
+  · simp [Basis.equivFun_symm_apply, Pi.basisFun_apply, Pi.single_apply]
+
+omit [Fintype ι] in
 /-- The lattice points of the box `Set.Icc 0 B` are the points with integer coordinates in
 `Set.Icc 0 B`. -/
 private lemma setOf_mem_Icc_eq_image [Finite ι] (B : ι → ℕ) :
     {ℓ : span ℤ (Set.range (Pi.basisFun ℝ ι)) | (ℓ : ι → ℝ) ∈ Set.Icc 0 fun i ↦ (B i : ℝ)} =
       ((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.symm '' Set.Icc 0 fun i ↦ (B i : ℤ) := by
   ext ℓ
-  rw [LinearEquiv.image_symm_eq_preimage]
-  simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Icc, Pi.le_def, Pi.zero_apply]
-  rify
-  simp only [Basis.equivFun_apply, ← eq_intCast (algebraMap ℤ ℝ), Basis.restrictScalars_repr_apply,
-    Pi.basisFun_repr]
-
-omit [Fintype ι] in
-/-- Scaling the box `Set.Icc 0 B` by `t` gives the box `Set.Icc 0 (t • B)`. -/
-private lemma natCast_smul_Icc (t : ℕ) (B : ι → ℕ) :
-    (t : ℝ) • Set.Icc (0 : ι → ℝ) (fun i ↦ (B i : ℝ)) = Set.Icc 0 fun i ↦ ((t • B) i : ℝ) := by
-  obtain rfl | ht := t.eq_zero_or_pos
-  · ext x
-    simp [Set.zero_smul_set, Pi.le_def, ← Pi.zero_def]
-  · simp [ht, Pi.smul_def]
+  obtain ⟨v, rfl⟩ := ((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.symm.surjective ℓ
+  rw [((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.symm.injective.mem_set_image,
+    Set.mem_ofPred_eq, ← one_smul ℝ (Set.Icc _ _), equivFun_symm_mem_smul_Icc]
+  simp only [one_mul, Set.uIcc_of_le (Nat.cast_nonneg (α := ℝ) _), Set.mem_Icc, forall_and,
+    Pi.le_def, Pi.zero_apply]
+  norm_cast
 
 @[simp]
 lemma toConvexProgression_vadd (c : G) (P : GAP ι G) :
@@ -471,13 +478,65 @@ lemma size_subSelf_le (P : GAP ι G) : P.subSelf.size ≤ 2 ^ Fintype.card ι * 
 
 /-! ### Properness and the lattice of relations -/
 
+/-- The lattice of relations among the steps of a GAP: the kernel of `P.stepsHom`, that is, the
+integer vectors `v` with `∑ i, v i • P.step i = 0`. -/
+@[expose]
+def relations (P : GAP ι G) : AddSubgroup (ι → ℤ) := P.stepsHom.ker
+
+/-- An integer `u` is a difference of two integers between `0` and `c` if and only if
+`|u| ≤ |c|`. -/
+private lemma exists_mem_uIcc_sub_eq_iff (c : ℝ) (u : ℤ) :
+    (∃ a b : ℤ, (a : ℝ) ∈ Set.uIcc 0 c ∧ (b : ℝ) ∈ Set.uIcc 0 c ∧ a - b = u) ↔
+      |(u : ℝ)| ≤ |c| := by
+  constructor
+  · rintro ⟨a, b, ha, hb, rfl⟩
+    simpa [Real.dist_eq] using Real.dist_le_of_mem_uIcc ha hb
+  · intro h
+    obtain hc | hc := le_total 0 c
+    · rw [abs_of_nonneg hc, abs_le] at h
+      refine ⟨max u 0, max u 0 - u, ?_, ?_, by ring⟩
+      all_goals rw [Set.uIcc_of_le hc]; push_cast; grind
+    · rw [abs_of_nonpos hc, abs_le] at h
+      refine ⟨min u 0, min u 0 - u, ?_, ?_, by ring⟩
+      all_goals rw [Set.uIcc_of_ge hc]; push_cast; grind
+
+/-- The differences of two lattice points of `t • body` are the integer vectors `v` with
+`|v i| ≤ |t * P.bound i|`. -/
+private lemma equivFun_symm_mem_sub_iff (t : ℝ) (P : GAP ι G) (v : ι → ℤ) :
+    ((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.symm v ∈
+        {ℓ : span ℤ (Set.range (Pi.basisFun ℝ ι)) | (ℓ : ι → ℝ) ∈ t • P.toConvexProgression.body} -
+          {ℓ : span ℤ (Set.range (Pi.basisFun ℝ ι)) |
+            (ℓ : ι → ℝ) ∈ t • P.toConvexProgression.body} ↔
+      ∀ i, |(v i : ℝ)| ≤ |t * P.bound i| := by
+  simp only [Set.mem_sub, ((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.symm.surjective.exists,
+    Set.mem_ofPred_eq, toConvexProgression_body, equivFun_symm_mem_smul_Icc, ← map_sub,
+    ((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.symm.injective.eq_iff,
+    ← exists_mem_uIcc_sub_eq_iff, Classical.skolem, forall_and, funext_iff, Pi.sub_apply,
+    exists_and_left]
+
+/-- For a real number `t`, a progression is `t`-proper if and only if its steps admit no nonzero
+relation `v` with `|v i| ≤ |t| * P.bound i` for all `i`. -/
+lemma isProper_iff_relations (t : ℝ) (P : GAP ι G) :
+    P.IsProper t ↔ ∀ v ∈ P.relations, (∀ i, |(v i : ℝ)| ≤ |t| * P.bound i) → v = 0 := by
+  rw [IsProper, ConvexProgression.isProper_iff_relations,
+    ((Pi.basisFun ℝ ι).restrictScalars ℤ).equivFun.symm.surjective.forall]
+  simp only [ConvexProgression.mem_relations, hom_equivFun_symm, equivFun_symm_mem_sub_iff,
+    LinearEquiv.map_eq_zero_iff, relations, AddMonoidHom.mem_ker, abs_mul, Nat.abs_cast]
+
+/-- For a natural number `t`, a progression is `t`-proper if and only if its steps admit no nonzero
+relation `v` with `|v i| ≤ t * P.bound i` for all `i`. -/
+lemma isProper_natCast_iff_relations (t : ℕ) (P : GAP ι G) :
+    P.IsProper (t : ℝ) ↔ ∀ v ∈ P.relations, (∀ i, |v i| ≤ t * P.bound i) → v = 0 := by
+  rw [isProper_iff_relations, Nat.abs_cast]
+  norm_cast
+
 /-- The multiple `s • P` is `t`-proper if and only if `P` is `s * t`-proper. For `s = 2` and
 `t = 1` this says that `2 • P` is `1`-proper, as in the condition `F₂` of Bilu and in Tao and Vu. -/
 @[simp]
 lemma isProper_nsmul_iff (s : ℕ) (t : ℝ) (P : GAP ι G) :
     (s • P).IsProper t ↔ P.IsProper (s * t) := by
-  unfold IsProper ConvexProgression.IsProper
-  rw [P.toConvexProgression_body, mul_comm, mul_smul, natCast_smul_Icc]
+  simp only [isProper_iff_relations, smul_bound, Pi.smul_apply, smul_eq_mul, Nat.cast_mul, abs_mul,
+    Nat.abs_cast, mul_assoc, mul_left_comm]
   rfl
 
 /-- For a natural number `t`, a GAP `P` is `t`-proper if and only if `t • P` has `(t • P).size`
@@ -486,44 +545,6 @@ lemma isProper_natCast_iff_card_eq_size (t : ℕ) (P : GAP ι G) :
     P.IsProper (t : ℝ) ↔ #(t • P).pointFinset = (t • P).size := by
   rw [← mul_one (t : ℝ), ← isProper_nsmul_iff, card_pointFinset, ← ncard_coeffs]
   exact (t • P).toConvexProgression.isProper_one_iff_ncard
-
-/-- The lattice of relations among the steps of a GAP: the kernel of `P.stepsHom`, that is, the
-integer vectors `v` with `∑ i, v i • P.step i = 0`. -/
-@[expose]
-def relations (P : GAP ι G) : AddSubgroup (ι → ℤ) := P.stepsHom.ker
-
-omit [Fintype ι] in
-/-- A homomorphism from `ι → ℤ` is injective on the box `0 ≤ v ≤ B` if and only if its kernel
-contains no nonzero `v` with `|v i| ≤ B i` for all `i`. -/
-private lemma _root_.AddMonoidHom.injOn_Icc_iff (f : (ι → ℤ) →+ G) (B : ι → ℕ) :
-    Set.InjOn f (Set.Icc 0 fun i ↦ (B i : ℤ)) ↔ ∀ v ∈ f.ker, (∀ i, |v i| ≤ B i) → v = 0 := by
-  simp only [Set.InjOn, Set.mem_Icc, Pi.le_def, Pi.zero_apply, AddMonoidHom.mem_ker]
-  constructor
-  · intro h v hv hvB
-    have hpn : (fun i ↦ max (v i) 0) = fun i ↦ max (-v i) 0 := by
-      refine h ?_ ?_ ?_
-      · grind [abs_le]
-      · grind [abs_le]
-      · rw [← sub_eq_zero, ← map_sub, ← hv]
-        congr with i
-        grind [Pi.sub_apply]
-    funext i
-    rw [Pi.zero_apply]
-    grind [congr_fun hpn i]
-  · intro h v₁ hv₁ v₂ hv₂ he
-    rw [← sub_eq_zero]
-    apply h
-    · rw [map_sub, he, sub_self]
-    · grind [abs_le, Pi.sub_apply]
-
-/-- For a natural number `t`, a progression is `t`-proper if and only if its steps admit no nonzero
-relation `v` with `|v i| ≤ t * P.bound i` for all `i`. -/
-lemma isProper_natCast_iff_relations (t : ℕ) (P : GAP ι G) :
-    P.IsProper (t : ℝ) ↔ ∀ v ∈ P.relations, (∀ i, |v i| ≤ t * P.bound i) → v = 0 := by
-  rw [IsProper, ConvexProgression.IsProper, toConvexProgression_body, natCast_smul_Icc,
-    setOf_mem_Icc_eq_image, ← (LinearEquiv.injective _).injOn.comp_iff]
-  simp only [Function.comp_def, hom_equivFun_symm]
-  exact AddMonoidHom.injOn_Icc_iff ..
 
 /-- A translate of a progression is `t`-proper if and only if the progression is. -/
 @[simp]
