@@ -31,9 +31,7 @@ variable (k) in
 lemma finrank_vadd_set (s : Set P) (v : V) : finrank k (v +ᵥ s) = finrank k s := by simp [finrank]
 
 variable (k) in
-@[simp] lemma finrank_empty [Nontrivial k] : finrank k (∅ : Set P) = 0 := by
-  rw [finrank, vectorSpan_empty]
-  exact finrank_bot k V
+@[simp] lemma finrank_empty [Nontrivial k] : finrank k (∅ : Set P) = 0 := by simp [finrank]
 
 variable [StrongRankCondition k]
 
